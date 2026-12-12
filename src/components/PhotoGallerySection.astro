@@ -1,0 +1,174 @@
+---
+import { weddingConfig } from '../data/wedding';
+
+const photos = weddingConfig.gallery;
+---
+
+<section id="fotos" class="relative py-16 px-5 overflow-hidden">
+  <div class="reveal-up text-center mb-10">
+    <p class="font-sans text-[10px] uppercase tracking-[0.28em] text-[#9b7c4a]">
+      ✦ Nuestra Historia ✦
+    </p>
+    <h2 class="mt-1 font-script text-[48px] leading-tight text-gold-foil">
+      Galería de Fotos
+    </h2>
+    <p class="mt-1 font-serif italic text-[16px] text-[#7c6651]">
+      Instantes capturados camino al altar · Toca cualquier foto para ampliar
+    </p>
+  </div>
+
+  <!-- Editorial Asymmetric 2-Column Parallax Photo Grid -->
+  <div class="mx-auto max-w-[440px] grid grid-cols-2 gap-4 items-start">
+    {photos.map((photo, index) => (
+      <figure
+        class:list={[
+          'group relative',
+          index % 2 === 1 ? 'mt-8' : 'mt-0',
+        ]}
+        data-parallax={String(photo.parallaxSpeed)}
+      >
+        <button
+          type="button"
+          class:list={[
+            'gallery-trigger relative block w-full overflow-hidden border border-[#dec494]/70 bg-[#f4ece0] shadow-[0_18px_36px_-20px_rgba(104,78,42,0.42)] transition-transform duration-500 hover:scale-[1.015] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b] cursor-pointer',
+            photo.aspect === 'arch' ? 'arch-photo' : 'rounded-2xl',
+          ]}
+          data-gallery-index={String(index)}
+          data-gallery-src={photo.src}
+          data-gallery-caption={photo.caption}
+          data-gallery-alt={photo.alt}
+          aria-label={`Ver fotografía: ${photo.caption}`}
+        >
+          <div class="aspect-[3/4] w-full overflow-hidden">
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          </div>
+          <!-- Soft warm editorial sheen on bottom -->
+          <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3a2c1e]/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-center pb-2.5"
+          >
+            <span class="font-sans text-[9px] uppercase tracking-[0.22em] text-[#fffaf0]">
+              Ampliar ✦
+            </span>
+          </div>
+        </button>
+
+        <figcaption class="mt-2.5 px-1 text-center font-serif italic text-[14px] text-[#7a644e] leading-snug">
+          {photo.caption}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <!-- Fullscreen Mobile-Optimized Lightbox -->
+  <div
+    id="gallery-lightbox"
+    class="fixed inset-0 z-[70] hidden items-center justify-center bg-[#231b14]/92 backdrop-blur-md p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visor de fotografía"
+  >
+    <button
+      id="lightbox-close"
+      type="button"
+      class="absolute top-5 right-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e3ca94]/50 bg-[#3a2d22]/80 text-[#f8ecd4] transition hover:bg-[#524030]"
+      aria-label="Cerrar galería"
+    >
+      ✕
+    </button>
+
+    <button
+      id="lightbox-prev"
+      type="button"
+      class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e3ca94]/45 bg-[#3a2d22]/75 text-[#f8ecd4] transition hover:bg-[#524030]"
+      aria-label="Foto anterior"
+    >
+      ‹
+    </button>
+
+    <div class="flex max-h-[86svh] max-w-[460px] flex-col items-center">
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        class="max-h-[74svh] w-auto rounded-2xl border border-[#e2c68e]/45 object-contain shadow-2xl"
+      />
+      <p
+        id="lightbox-caption"
+        class="mt-4 text-center font-serif italic text-[18px] text-[#f5e7cb] px-4"
+      >
+      </p>
+    </div>
+
+    <button
+      id="lightbox-next"
+      type="button"
+      class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e3ca94]/45 bg-[#3a2d22]/75 text-[#f8ecd4] transition hover:bg-[#524030]"
+      aria-label="Foto siguiente"
+    >
+      ›
+    </button>
+  </div>
+</section>
+
+<script>
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-trigger'));
+  const lightbox = document.getElementById('gallery-lightbox');
+  const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const captionEl = document.getElementById('lightbox-caption');
+  const closeBtn = document.getElementById('lightbox-close');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+
+  let currentIdx = 0;
+
+  function showPhoto(index: number) {
+    if (!triggers.length || !imgEl || !captionEl) return;
+    currentIdx = (index + triggers.length) % triggers.length;
+    const item = triggers[currentIdx];
+    imgEl.src = item.dataset.gallerySrc || '';
+    imgEl.alt = item.dataset.galleryAlt || '';
+    captionEl.textContent = item.dataset.galleryCaption || '';
+  }
+
+  function openLightbox(index: number) {
+    if (!lightbox) return;
+    showPhoto(index);
+    lightbox.classList.remove('hidden');
+    lightbox.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.add('hidden');
+    lightbox.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openLightbox(Number(btn.dataset.galleryIndex || 0));
+    });
+  });
+
+  closeBtn?.addEventListener('click', closeLightbox);
+  prevBtn?.addEventListener('click', () => showPhoto(currentIdx - 1));
+  nextBtn?.addEventListener('click', () => showPhoto(currentIdx + 1));
+
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showPhoto(currentIdx - 1);
+    if (e.key === 'ArrowRight') showPhoto(currentIdx + 1);
+  });
+</script>

@@ -1,0 +1,481 @@
+---
+import type { GuestFamily } from '../data/guests';
+import { weddingConfig } from '../data/wedding';
+
+interface Props {
+  guest?: GuestFamily;
+}
+
+const { guest } = Astro.props;
+const { playlist, rsvp } = weddingConfig;
+---
+
+<section
+  id="playlist"
+  class="relative py-16 px-5 overflow-hidden text-center"
+  data-whatsapp={rsvp.whatsappNumber}
+  data-default-guest={guest?.familyName ?? ''}
+  data-starters={JSON.stringify(playlist.starterSongs)}
+>
+  <div class="reveal-up mx-auto max-w-[428px]">
+    <p class="font-sans text-[10px] uppercase tracking-[0.28em] text-[#9b7c4a]">
+      ✦ ¡A Bailar Toda la Noche! ✦
+    </p>
+    <h2 class="mt-1 font-script text-[46px] sm:text-[48px] leading-tight text-gold-foil">
+      Playlist Colaborativa
+    </h2>
+    <p class="mt-1.5 font-serif italic text-[16.5px] text-[#78634e] max-w-[330px] mx-auto leading-relaxed">
+      ¿Qué canción no puede faltar para hacerte parar a bailar? Búscala o agrégala a nuestra fiesta.
+    </p>
+
+    <!-- Ornate Luxury Card -->
+    <div class="mt-7 relative rounded-[26px] border border-[#d8bc86]/80 bg-gradient-to-b from-[#fffdf9]/96 via-[#fbf6ec]/95 to-[#f6ede0]/96 p-5 sm:p-6 shadow-[0_20px_48px_-24px_rgba(128,96,46,0.34)] text-left">
+      <div class="pointer-events-none absolute inset-2 rounded-[20px] border border-[#e3cca1]/55"></div>
+
+      <div class="relative z-10">
+        <!-- Live Song Search Box -->
+        <label
+          for="playlist-search"
+          class="block font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#967642] mb-2 text-center"
+        >
+          Buscar canción o artista
+        </label>
+
+        <div class="relative">
+          <input
+            id="playlist-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Ej. Luis Miguel, Juan Gabriel, Coldplay..."
+            class="w-full rounded-full border border-[#d9be8d] bg-[#fffdf9] pl-10 pr-4 py-2.5 font-serif text-[16px] text-[#463629] placeholder:text-[#b29e86] focus:border-[#b68c44] focus:outline-none"
+          />
+          <svg
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b8914b]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- Instant Search Results Dropdown (with cover art + 30s preview + 1-tap select) -->
+        <div
+          id="playlist-search-status"
+          class="hidden mt-2 text-center font-serif italic text-[13.5px] text-[#8d745a]"
+        >
+        </div>
+        <div
+          id="playlist-results"
+          class="hidden mt-2.5 max-h-60 overflow-y-auto space-y-2 rounded-2xl border border-[#e4cfa7]/80 bg-[#fffdf9] p-2 shadow-inner"
+        >
+        </div>
+
+        <!-- Manual / Selected Song Form -->
+        <form id="playlist-form" class="mt-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="song-title-input" class="sr-only">Nombre de la canción</label>
+              <input
+                id="song-title-input"
+                type="text"
+                required
+                maxlength="90"
+                placeholder="Nombre de la canción *"
+                class="w-full rounded-xl border border-[#dfcaa1] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[15.5px] text-[#463629] placeholder:text-[#b29e86] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="song-artist-input" class="sr-only">Artista o grupo</label>
+              <input
+                id="song-artist-input"
+                type="text"
+                maxlength="80"
+                placeholder="Artista o grupo"
+                class="w-full rounded-xl border border-[#dfcaa1] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[15.5px] text-[#463629] placeholder:text-[#b29e86] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="song-guest-input" class="sr-only">Tu nombre o familia</label>
+            <input
+              id="song-guest-input"
+              type="text"
+              maxlength="70"
+              value={guest?.familyName ?? ''}
+              placeholder="Tu nombre o familia (opcional)"
+              class="w-full rounded-xl border border-[#dfcaa1] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[15.5px] text-[#463629] placeholder:text-[#b29e86] focus:border-[#b68c44] focus:outline-none"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="submit"
+              class="btn-gold cursor-pointer rounded-full py-2.5 px-4 font-sans text-[10px] font-medium uppercase tracking-[0.2em]"
+            >
+              ✦ Sugerir Canción
+            </button>
+            <a
+              href={playlist.spotifyPlaylistUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-gold-outline inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 px-4 font-sans text-[10px] font-medium uppercase tracking-[0.18em]"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.15a.75.75 0 1 1-.33-1.46c4.58-1.05 8.5-.6 11.66 1.33a.75.75 0 0 1 .25 1.03zm1.23-2.74a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.36-1.32 9.79-.68 13.5 1.6a.94.94 0 0 1 .31 1.29zm.11-2.85c-3.87-2.3-10.26-2.51-13.96-1.39a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.3-1.04 15.75 1.6a1.12 1.12 0 1 1-1.14 1.94z" />
+              </svg>
+              Abrir Spotify
+            </a>
+          </div>
+        </form>
+
+        <!-- Confirmation Banner with 1-tap WhatsApp delivery -->
+        <div
+          id="playlist-feedback"
+          class="hidden mt-4 rounded-2xl border border-[#cfa85e]/70 bg-[#fbf3e1] px-4 py-3 text-center"
+        >
+          <p class="font-serif text-[15px] text-[#4b3a2c]" id="playlist-feedback-msg"></p>
+          <a
+            id="playlist-wa-send"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#c6a05b] bg-[#fffdf9] px-3.5 py-1 font-sans text-[9.5px] uppercase tracking-[0.18em] text-[#7c5d2c] hover:bg-[#f7ecd7]"
+          >
+            Enviar sugerencia por WhatsApp ↗
+          </a>
+        </div>
+
+        <!-- Collaborative Queue List -->
+        <div class="mt-6 border-t border-[#e5d4b4]/75 pt-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#967642]">
+              ✦ Canciones en la pista
+            </span>
+            <span id="playlist-count" class="font-serif italic text-[14px] text-[#8d745a]"></span>
+          </div>
+
+          <ul id="playlist-queue" class="space-y-2"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden audio element for 30s track previews -->
+  <audio id="playlist-preview-audio" preload="none"></audio>
+</section>
+
+<script>
+  interface SongSuggestion {
+    title: string;
+    artist: string;
+    suggestedBy: string;
+    artwork?: string;
+  }
+
+  interface ItunesTrack {
+    trackName?: string;
+    artistName?: string;
+    artworkUrl60?: string;
+    previewUrl?: string;
+  }
+
+  const section = document.getElementById('playlist');
+  const searchInput = document.getElementById('playlist-search') as HTMLInputElement | null;
+  const searchStatus = document.getElementById('playlist-search-status');
+  const resultsEl = document.getElementById('playlist-results');
+  const form = document.getElementById('playlist-form') as HTMLFormElement | null;
+  const titleInput = document.getElementById('song-title-input') as HTMLInputElement | null;
+  const artistInput = document.getElementById('song-artist-input') as HTMLInputElement | null;
+  const guestInput = document.getElementById('song-guest-input') as HTMLInputElement | null;
+  const feedbackBox = document.getElementById('playlist-feedback');
+  const feedbackMsg = document.getElementById('playlist-feedback-msg');
+  const waSendLink = document.getElementById('playlist-wa-send') as HTMLAnchorElement | null;
+  const queueEl = document.getElementById('playlist-queue');
+  const countEl = document.getElementById('playlist-count');
+  const previewAudio = document.getElementById('playlist-preview-audio') as HTMLAudioElement | null;
+
+  if (section && form && titleInput && artistInput && guestInput && queueEl) {
+    const STORAGE_KEY = 'boda-aa-playlist-v1';
+    const whatsapp = section.dataset.whatsapp || '';
+    const starters: SongSuggestion[] = JSON.parse(section.dataset.starters || '[]');
+
+    let selectedArtwork = '';
+    let activePreviewUrl = '';
+    let debounceTimer: number | null = null;
+    let searchAbort: AbortController | null = null;
+
+    function loadSongs(): SongSuggestion[] {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as SongSuggestion[];
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {
+        // ignore storage errors
+      }
+      return [...starters];
+    }
+
+    function saveSongs(songs: SongSuggestion[]) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs.slice(0, 24)));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    let songs = loadSongs();
+
+    function stopPreview() {
+      if (previewAudio) {
+        previewAudio.pause();
+        previewAudio.currentTime = 0;
+      }
+      activePreviewUrl = '';
+      document.querySelectorAll<HTMLButtonElement>('.preview-play-btn').forEach((b) => {
+        b.textContent = '▶';
+      });
+    }
+
+    window.addEventListener('playlist:stopPreview', stopPreview);
+    previewAudio?.addEventListener('ended', stopPreview);
+
+    function renderQueue() {
+      if (!queueEl) return;
+      queueEl.innerHTML = '';
+      if (countEl) {
+        countEl.textContent = `${songs.length} ${songs.length === 1 ? 'canción' : 'canciones'}`;
+      }
+
+      songs.forEach((song) => {
+        const li = document.createElement('li');
+        li.className =
+          'flex items-center justify-between gap-3 rounded-xl border border-[#e6d4b4]/75 bg-[#fffdf9]/90 px-3 py-2.5';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+
+        if (song.artwork) {
+          const img = document.createElement('img');
+          img.src = song.artwork;
+          img.alt = song.title;
+          img.loading = 'lazy';
+          img.className = 'h-9 w-9 rounded-lg object-cover border border-[#e3cba0] shrink-0';
+          left.appendChild(img);
+        } else {
+          const disc = document.createElement('span');
+          disc.className =
+            'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e2ca9e] bg-[#f8efe0] text-[14px] text-[#b48b44]';
+          disc.textContent = '♫';
+          left.appendChild(disc);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'min-w-0';
+
+        const titleP = document.createElement('p');
+        titleP.className = 'truncate font-serif text-[15.5px] font-semibold text-[#47372a] leading-tight';
+        titleP.textContent = song.title;
+
+        const subP = document.createElement('p');
+        subP.className = 'truncate font-serif italic text-[13px] text-[#7c6651] leading-tight mt-0.5';
+        subP.textContent = [song.artist, song.suggestedBy ? `por ${song.suggestedBy}` : '']
+          .filter(Boolean)
+          .join(' · ');
+
+        meta.append(titleP, subP);
+        left.appendChild(meta);
+
+        const spotifyLink = document.createElement('a');
+        spotifyLink.href = `https://open.spotify.com/search/${encodeURIComponent(
+          `${song.title} ${song.artist}`.trim()
+        )}`;
+        spotifyLink.target = '_blank';
+        spotifyLink.rel = 'noopener noreferrer';
+        spotifyLink.className =
+          'shrink-0 rounded-full border border-[#dec391] bg-[#fbf5e8] px-2.5 py-1 font-sans text-[8.5px] uppercase tracking-[0.14em] text-[#8d6b34] hover:bg-[#f2e4c7]';
+        spotifyLink.textContent = 'Spotify ↗';
+
+        li.append(left, spotifyLink);
+        queueEl.appendChild(li);
+      });
+    }
+
+    renderQueue();
+
+    // Live track search using public iTunes Search API (no API key needed, CORS enabled)
+    async function runSearch(term: string) {
+      if (!resultsEl || !searchStatus) return;
+      if (term.length < 2) {
+        resultsEl.classList.add('hidden');
+        searchStatus.classList.add('hidden');
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      searchAbort?.abort();
+      searchAbort = new AbortController();
+
+      searchStatus.textContent = 'Buscando canciones...';
+      searchStatus.classList.remove('hidden');
+
+      try {
+        const res = await fetch(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=5`,
+          { signal: searchAbort.signal }
+        );
+        if (!res.ok) throw new Error('search failed');
+        const data = (await res.json()) as { results?: ItunesTrack[] };
+        const items = data.results || [];
+
+        resultsEl.innerHTML = '';
+        if (items.length === 0) {
+          resultsEl.classList.add('hidden');
+          searchStatus.textContent = 'No encontramos coincidencias exactas — escríbela abajo directamente.';
+          return;
+        }
+
+        searchStatus.classList.add('hidden');
+        resultsEl.classList.remove('hidden');
+
+        items.forEach((track) => {
+          const trackTitle = track.trackName || '';
+          const trackArtist = track.artistName || '';
+          const art = track.artworkUrl60 || '';
+          const previewUrl = track.previewUrl || '';
+
+          const row = document.createElement('div');
+          row.className =
+            'flex items-center justify-between gap-2 rounded-xl border border-[#ede0c8] bg-[#fbf8f3]/80 p-2 hover:border-[#cfa75c] transition';
+
+          const selectBtn = document.createElement('button');
+          selectBtn.type = 'button';
+          selectBtn.className = 'flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer';
+
+          if (art) {
+            const img = document.createElement('img');
+            img.src = art;
+            img.alt = trackTitle;
+            img.className = 'h-10 w-10 rounded-lg object-cover shrink-0 border border-[#e3cca1]';
+            selectBtn.appendChild(img);
+          }
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0';
+          const tEl = document.createElement('p');
+          tEl.className = 'truncate font-serif text-[15px] font-semibold text-[#47372a] leading-tight';
+          tEl.textContent = trackTitle;
+          const aEl = document.createElement('p');
+          aEl.className = 'truncate font-serif italic text-[13px] text-[#7c6651] leading-tight';
+          aEl.textContent = trackArtist;
+          textWrap.append(tEl, aEl);
+          selectBtn.appendChild(textWrap);
+
+          selectBtn.addEventListener('click', () => {
+            titleInput.value = trackTitle;
+            artistInput.value = trackArtist;
+            selectedArtwork = art;
+            resultsEl.classList.add('hidden');
+            if (searchInput) searchInput.value = `${trackTitle} — ${trackArtist}`;
+            stopPreview();
+            titleInput.focus();
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 shrink-0';
+
+          if (previewUrl && previewAudio) {
+            const playBtn = document.createElement('button');
+            playBtn.type = 'button';
+            playBtn.className =
+              'preview-play-btn flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#d6ba84] bg-[#fffdf9] text-[10px] text-[#8d6b34] hover:bg-[#f5e9d0]';
+            playBtn.title = 'Escuchar adelanto';
+            playBtn.textContent = '▶';
+            playBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (activePreviewUrl === previewUrl && !previewAudio.paused) {
+                stopPreview();
+                return;
+              }
+              stopPreview();
+              // Pause ambient wedding music so previews never overlap
+              window.dispatchEvent(new CustomEvent('music:pause'));
+              previewAudio.src = previewUrl;
+              previewAudio.volume = 0.7;
+              previewAudio
+                .play()
+                .then(() => {
+                  activePreviewUrl = previewUrl;
+                  playBtn.textContent = '❚❚';
+                })
+                .catch(() => {});
+            });
+            actions.appendChild(playBtn);
+          }
+
+          const pickBadge = document.createElement('button');
+          pickBadge.type = 'button';
+          pickBadge.className =
+            'cursor-pointer rounded-full bg-[#e9d5ae] px-2.5 py-1 font-sans text-[8.5px] font-medium uppercase tracking-[0.14em] text-[#6d4f20] hover:bg-[#dec189]';
+          pickBadge.textContent = 'Elegir';
+          pickBadge.addEventListener('click', () => selectBtn.click());
+          actions.appendChild(pickBadge);
+
+          row.append(selectBtn, actions);
+          resultsEl.appendChild(row);
+        });
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          resultsEl.classList.add('hidden');
+          searchStatus.textContent = 'Puedes escribir tu canción y artista directamente abajo.';
+        }
+      }
+    }
+
+    searchInput?.addEventListener('input', () => {
+      selectedArtwork = '';
+      if (debounceTimer !== null) clearTimeout(debounceTimer);
+      const q = searchInput.value.trim();
+      debounceTimer = window.setTimeout(() => runSearch(q), 360);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const artist = artistInput.value.trim();
+      const suggestedBy = guestInput.value.trim() || 'Invitado especial';
+      if (!title) return;
+
+      const entry: SongSuggestion = {
+        title,
+        artist,
+        suggestedBy,
+        artwork: selectedArtwork || undefined,
+      };
+
+      songs = [entry, ...songs];
+      saveSongs(songs);
+      renderQueue();
+      stopPreview();
+
+      if (feedbackBox && feedbackMsg && waSendLink) {
+        feedbackMsg.textContent = `¡Agregada "${title}"${artist ? ` de ${artist}` : ''}! Ya está lista para la pista.`;
+        const waText = `🎶 ¡Hola Alejandra y Axel! Soy ${suggestedBy} y sugiero esta canción para la playlist de la boda: "${title}"${artist ? ` — ${artist}` : ''}. ¡Nos va a hacer pararnos a bailar!`;
+        waSendLink.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(waText)}`;
+        feedbackBox.classList.remove('hidden');
+      }
+
+      titleInput.value = '';
+      artistInput.value = '';
+      if (searchInput) searchInput.value = '';
+      selectedArtwork = '';
+      resultsEl?.classList.add('hidden');
+      searchStatus?.classList.add('hidden');
+    });
+  }
+</script>

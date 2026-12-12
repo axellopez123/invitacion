@@ -1,0 +1,434 @@
+---
+import type { GuestFamily } from '../data/guests';
+import { weddingConfig } from '../data/wedding';
+
+interface Props {
+  guest?: GuestFamily;
+}
+
+const { guest } = Astro.props;
+---
+
+<div
+  id="envelope-overlay"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-[#f3ece2] select-none"
+  aria-label="Sobre de invitación de boda de Alejandra y Axel"
+>
+  <div
+    id="envelope-stage"
+    class="relative w-full max-w-[480px] md:max-w-[540px] h-[100svh] overflow-hidden envelope-paper shadow-[0_30px_90px_-20px_rgba(74,54,34,0.3)]"
+    style="perspective: 1400px;"
+  >
+    <!-- Warm golden inner backlight (blooms when opening) -->
+    <div
+      id="envelope-backlight"
+      class="pointer-events-none absolute inset-0 opacity-0"
+      style="background: radial-gradient(circle at 50% 48%, rgba(255, 240, 194, 0.98) 0%, rgba(235, 198, 122, 0.65) 35%, rgba(251, 248, 243, 0.2) 72%, transparent 100%);"
+    >
+    </div>
+
+    <!-- LEFT FLAP -->
+    <div
+      id="flap-left"
+      class="absolute inset-0 envelope-paper will-change-transform"
+      style="clip-path: polygon(0 0, 50.5% 50%, 0 100%); box-shadow: inset -14px 0 28px rgba(138,108,74,0.1);"
+    >
+    </div>
+
+    <!-- RIGHT FLAP -->
+    <div
+      id="flap-right"
+      class="absolute inset-0 envelope-paper will-change-transform"
+      style="clip-path: polygon(100% 0, 49.5% 50%, 100% 100%); box-shadow: inset 14px 0 28px rgba(138,108,74,0.1);"
+    >
+    </div>
+
+    <!-- BOTTOM FLAP -->
+    <div
+      id="flap-bottom"
+      class="absolute inset-0 envelope-paper will-change-transform"
+      style="clip-path: polygon(0 100%, 50% 49.5%, 100% 100%); filter: drop-shadow(0 -8px 16px rgba(138, 108, 74, 0.14));"
+    >
+    </div>
+
+    <!-- Diagonal golden crease glow lines (illuminates on tap like the Pinterest video) -->
+    <svg
+      id="envelope-crease-glow"
+      viewBox="0 0 400 800"
+      preserveAspectRatio="none"
+      class="pointer-events-none absolute inset-0 w-full h-full opacity-0"
+      aria-hidden="true"
+    >
+      <defs>
+        <filter id="goldBlur" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="8" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <radialGradient id="seamGlow" cx="50%" cy="50%" r="52%">
+          <stop offset="0%" stop-color="#fff4cc" stop-opacity="1" />
+          <stop offset="45%" stop-color="#e7be6a" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#c69845" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g filter="url(#goldBlur)" stroke="url(#seamGlow)" stroke-linecap="round">
+        <line x1="0" y1="0" x2="200" y2="400" stroke-width="6" />
+        <line x1="400" y1="0" x2="200" y2="400" stroke-width="6" />
+        <line x1="0" y1="800" x2="200" y2="400" stroke-width="6" />
+        <line x1="400" y1="800" x2="200" y2="400" stroke-width="6" />
+      </g>
+      <circle cx="200" cy="400" r="85" fill="url(#seamGlow)" opacity="0.7" />
+    </svg>
+
+    <!-- Subtle permanent diagonal paper fold lines -->
+    <svg
+      viewBox="0 0 400 800"
+      preserveAspectRatio="none"
+      class="pointer-events-none absolute inset-0 w-full h-full opacity-45"
+      aria-hidden="true"
+    >
+      <g stroke="rgba(154, 124, 88, 0.28)" stroke-width="1">
+        <line x1="0" y1="800" x2="200" y2="400" />
+        <line x1="400" y1="800" x2="200" y2="400" />
+      </g>
+    </svg>
+
+    <!-- TOP FLAP (rotates open in 3D!) -->
+    <div
+      id="flap-top"
+      class="absolute inset-x-0 top-0 h-[52%] origin-top will-change-transform"
+      style="transform-style: preserve-3d; filter: drop-shadow(0 14px 24px rgba(120, 92, 58, 0.2));"
+    >
+      <div
+        class="w-full h-full envelope-paper relative"
+        style="clip-path: polygon(0 0, 100% 0, 50% 97%);"
+      >
+      </div>
+    </div>
+
+    <!-- Canvas for VFX golden sparkle burst during envelope opening -->
+    <canvas
+      id="envelope-sparks"
+      class="pointer-events-none absolute inset-0 w-full h-full z-20"
+      aria-hidden="true"
+    ></canvas>
+
+    <!-- CENTER WAX SEAL TRIGGER -->
+    <div
+      id="wax-seal-wrapper"
+      class="absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-none"
+    >
+      <div class="relative w-full flex items-center justify-center pointer-events-auto">
+        <!-- Delicate Metallic Gold Cord Running Behind the Wax Seal -->
+        <div
+          class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] -rotate-[4deg] opacity-90"
+          style="background: linear-gradient(180deg, #fae3a2 0%, #b9872e 55%, #5b3b0b 100%); box-shadow: 0 3px 6px rgba(72, 46, 12, 0.3);"
+          aria-hidden="true"
+        >
+        </div>
+
+        <!-- Pulsing Golden Backlight Halo -->
+        <div
+          id="seal-halo"
+          class="seal-aura pointer-events-none absolute h-[184px] w-[184px] rounded-full"
+          style="background: radial-gradient(circle, rgba(242, 198, 102, 0.56) 0%, rgba(218, 168, 72, 0.2) 52%, transparent 74%);"
+        >
+        </div>
+
+        <!-- Expanding Golden Tap-Hint Ripple Rings -->
+        <span
+          class="seal-ripple pointer-events-none absolute h-[138px] w-[138px] rounded-full border border-[#ddb35c]/75"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="seal-ripple-delayed pointer-events-none absolute h-[138px] w-[138px] rounded-full border border-[#f2d288]/65"
+          aria-hidden="true"
+        ></span>
+
+        <!-- Animated Golden Star Flares (Destellos) Inviting Tap -->
+        <div class="pointer-events-none absolute h-[210px] w-[210px]" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="seal-destello absolute top-2 left-8 h-6 w-6" style="animation-delay: 0s;" fill="#fff4c9">
+            <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="seal-destello absolute top-5 right-5 h-5 w-5" style="animation-delay: 0.65s;" fill="#f5d484">
+            <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="seal-destello absolute top-1/2 -left-1 -translate-y-1/2 h-4 w-4" style="animation-delay: 1.2s;" fill="#fff2c2">
+            <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="seal-destello absolute top-[44%] -right-1 h-5 w-5" style="animation-delay: 1.75s;" fill="#fae2a2">
+            <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="seal-destello absolute bottom-5 left-4 h-5 w-5" style="animation-delay: 0.35s;" fill="#f5d382">
+            <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="seal-destello absolute bottom-3 right-8 h-6 w-6" style="animation-delay: 1.05s;" fill="#fff5cc">
+            <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="seal-destello absolute top-1 left-1/2 -translate-x-1/2 h-3.5 w-3.5" style="animation-delay: 1.5s;" fill="#fae09d">
+            <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="seal-destello absolute bottom-1 left-1/2 -translate-x-1/2 h-3.5 w-3.5" style="animation-delay: 2.05s;" fill="#f6d88c">
+            <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" />
+          </svg>
+        </div>
+
+        <!-- Photorealistic Molten Gold Wax Seal Button -->
+        <button
+          id="open-envelope-btn"
+          type="button"
+          class="wax-seal-photo group relative z-10 flex h-[142px] w-[142px] cursor-pointer items-center justify-center rounded-full hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b]"
+          aria-label="Toca el sello de lacre para abrir la invitación de Alejandra y Axel"
+        >
+          <img
+            src="/images/wax-seal.webp"
+            alt="Sello de lacre dorado A & A"
+            class="h-full w-full object-contain select-none pointer-events-none"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </button>
+      </div>
+
+      <!-- Subtle personalized invitation label & tap instruction -->
+      <div
+        id="envelope-caption"
+        class="mt-8 flex flex-col items-center text-center px-6 pointer-events-auto"
+      >
+        {guest ? (
+          <div class="mb-2.5 rounded-full border border-[#d6be93]/60 bg-[#fbf8f3]/85 px-4 py-1.5 backdrop-blur-xs shadow-xs">
+            <p class="font-sans text-[10px] uppercase tracking-[0.26em] text-[#9b7a44]">
+              Invitación Especial Para
+            </p>
+            <p class="font-serif text-[20px] font-medium text-[#4a3b2e] leading-snug">
+              {guest.familyName}
+            </p>
+          </div>
+        ) : (
+          <p class="font-serif italic text-[19px] text-[#7a644b] mb-1">
+            {weddingConfig.couple.fullNames}
+          </p>
+        )}
+
+        <p class="font-sans text-[10px] uppercase tracking-[0.28em] text-[#9a7d50] animate-pulse">
+          ✦ Toca el sello para abrir ✦
+        </p>
+      </div>
+    </div>
+
+    <!-- Subtle skip button for repeat visits / accessibility -->
+    <button
+      id="skip-envelope-btn"
+      type="button"
+      class="absolute bottom-5 right-5 z-40 rounded-full border border-[#d7c29f]/60 bg-[#fbf8f3]/80 px-3.5 py-1.5 font-sans text-[10px] uppercase tracking-[0.2em] text-[#8f7142] backdrop-blur-xs transition hover:bg-[#fbf8f3]"
+    >
+      Saltar
+    </button>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+
+  const overlay = document.getElementById('envelope-overlay');
+  const openBtn = document.getElementById('open-envelope-btn');
+  const skipBtn = document.getElementById('skip-envelope-btn');
+  const flapTop = document.getElementById('flap-top');
+  const flapBottom = document.getElementById('flap-bottom');
+  const flapLeft = document.getElementById('flap-left');
+  const flapRight = document.getElementById('flap-right');
+  const creaseGlow = document.getElementById('envelope-crease-glow');
+  const backlight = document.getElementById('envelope-backlight');
+  const sealWrapper = document.getElementById('wax-seal-wrapper');
+  const caption = document.getElementById('envelope-caption');
+  const sparksCanvas = document.getElementById('envelope-sparks') as HTMLCanvasElement | null;
+
+  let isOpening = false;
+
+  function launchGoldenSparks() {
+    if (!sparksCanvas) return;
+    const ctx = sparksCanvas.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const rect = sparksCanvas.getBoundingClientRect();
+    sparksCanvas.width = rect.width * dpr;
+    sparksCanvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const cx = rect.width * 0.5;
+    const cy = rect.height * 0.5;
+
+    interface Spark {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      r: number;
+      alpha: number;
+      decay: number;
+      twinkle: number;
+    }
+
+    const count = window.innerWidth < 640 ? 38 : 54;
+    const sparks: Spark[] = Array.from({ length: count }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const speed = 0.7 + Math.random() * 2.8;
+      return {
+        x: cx + (Math.random() - 0.5) * 28,
+        y: cy + (Math.random() - 0.5) * 28,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.65,
+        r: 1.2 + Math.random() * 2.8,
+        alpha: 0.95,
+        decay: 0.008 + Math.random() * 0.012,
+        twinkle: Math.random() * Math.PI * 2,
+      };
+    });
+
+    let rafId = 0;
+    const start = performance.now();
+
+    function draw(now: number) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      let alive = false;
+
+      for (const s of sparks) {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.985;
+        s.vy *= 0.985;
+        s.alpha -= s.decay;
+        s.twinkle += 0.18;
+
+        if (s.alpha > 0.02) {
+          alive = true;
+          const flick = 0.6 + 0.4 * Math.sin(s.twinkle);
+          const a = Math.max(0, s.alpha * flick);
+          const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3.2);
+          grad.addColorStop(0, `rgba(255, 250, 224, ${a})`);
+          grad.addColorStop(0.45, `rgba(232, 193, 114, ${a * 0.75})`);
+          grad.addColorStop(1, 'rgba(232, 193, 114, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (alive && now - start < 2400) {
+        rafId = requestAnimationFrame(draw);
+      } else {
+        cancelAnimationFrame(rafId);
+      }
+    }
+
+    rafId = requestAnimationFrame(draw);
+  }
+
+  function finishOpen() {
+    document.body.classList.remove('envelope-locked');
+    overlay?.remove();
+    window.dispatchEvent(new CustomEvent('envelope:opened'));
+  }
+
+  function openEnvelope(instant = false) {
+    if (isOpening || !overlay) return;
+    isOpening = true;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (instant || prefersReduced) {
+      finishOpen();
+      return;
+    }
+
+    // Trigger music autoplay permission on user gesture if desired
+    window.dispatchEvent(new CustomEvent('envelope:opening'));
+    launchGoldenSparks();
+
+    const tl = gsap.timeline({
+      onComplete: finishOpen,
+    });
+
+    // 1. Fade caption & skip button cleanly
+    tl.to([caption, skipBtn], {
+      opacity: 0,
+      y: 12,
+      duration: 0.35,
+      ease: 'power2.out',
+    }, 0);
+
+    // 2. Golden volumetric crease glow blooms from behind the wax seal
+    tl.to(creaseGlow, {
+      opacity: 1,
+      duration: 0.7,
+      ease: 'power2.inOut',
+    }, 0.05);
+
+    tl.to(backlight, {
+      opacity: 1,
+      duration: 0.9,
+      ease: 'power2.inOut',
+    }, 0.2);
+
+    // 3. Subtle seal lift & golden pulse before opening
+    tl.to(openBtn, {
+      scale: 1.09,
+      duration: 0.45,
+      ease: 'power2.out',
+    }, 0.12);
+
+    // 4. Top flap unfolds upward in 3D while seal glides up with it
+    tl.to(flapTop, {
+      rotateX: 168,
+      duration: 1.05,
+      ease: 'power3.inOut',
+    }, 0.62);
+
+    tl.to(sealWrapper, {
+      y: -115,
+      scale: 0.88,
+      opacity: 0,
+      duration: 0.85,
+      ease: 'power3.inOut',
+    }, 0.62);
+
+    // 5. Side and bottom flaps open outward softly to reveal the hero invitation
+    tl.to(flapLeft, {
+      xPercent: -24,
+      opacity: 0,
+      duration: 0.9,
+      ease: 'power3.inOut',
+    }, 0.9);
+
+    tl.to(flapRight, {
+      xPercent: 24,
+      opacity: 0,
+      duration: 0.9,
+      ease: 'power3.inOut',
+    }, 0.9);
+
+    tl.to(flapBottom, {
+      yPercent: 28,
+      opacity: 0,
+      duration: 0.95,
+      ease: 'power3.inOut',
+    }, 0.92);
+
+    // 6. Dissolve whole envelope overlay smoothly into the hero scene
+    tl.to(overlay, {
+      opacity: 0,
+      duration: 0.72,
+      ease: 'power2.out',
+    }, 1.32);
+  }
+
+  openBtn?.addEventListener('click', () => openEnvelope(false));
+  skipBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openEnvelope(true);
+  });
+</script>

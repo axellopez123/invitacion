@@ -1,0 +1,117 @@
+---
+import type { GuestFamily } from '../data/guests';
+import { weddingConfig } from '../data/wedding';
+
+interface Props {
+  guest?: GuestFamily;
+}
+
+const { guest } = Astro.props;
+---
+
+<section
+  id="inicio"
+  class="relative min-h-[100svh] w-full overflow-hidden flex flex-col items-center justify-between pt-5 pb-8 px-5"
+>
+  <!-- Layer 1 (Deep Parallax): Alejandra & Axel Engagement Photo -->
+  <div
+    class="pointer-events-none absolute -inset-y-12 inset-x-0 z-0"
+    data-parallax="-36"
+    style="mask-image: linear-gradient(to bottom, black 0%, black 85%, transparent 99%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 85%, transparent 99%);"
+  >
+    <img
+      src={weddingConfig.hero.image}
+      alt="Alejandra y Axel comprometidos bajo las estrellas"
+      class="h-full w-full object-cover object-[42%_42%]"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <!-- Cinematic warm twilight vignette: enhances gold typography contrast over night sky without washing out the couple -->
+    <div
+      class="absolute inset-0"
+      style="background: linear-gradient(180deg, rgba(20,15,11,0.74) 0%, rgba(20,15,11,0.42) 24%, rgba(20,15,11,0.08) 46%, rgba(20,15,11,0.16) 78%, rgba(20,15,11,0.5) 100%);"
+    >
+    </div>
+  </div>
+
+  <!-- Layer 2 (Mid Parallax): Minimalist Champagne-Gold Corner Brackets (open rectangle corners) -->
+  <div
+    class="pointer-events-none absolute inset-x-4 top-4 bottom-6 z-10"
+    data-parallax="10"
+    aria-hidden="true"
+  >
+    <!-- Top-Left Corner -->
+    <span class="absolute top-0 left-0 h-11 w-11 border-t-[1.5px] border-l-[1.5px] border-[#e7ca8d]/85">
+      <span class="absolute top-1.5 left-1.5 h-5 w-5 border-t border-l border-[#e7ca8d]/45"></span>
+    </span>
+    <!-- Top-Right Corner -->
+    <span class="absolute top-0 right-0 h-11 w-11 border-t-[1.5px] border-r-[1.5px] border-[#e7ca8d]/85">
+      <span class="absolute top-1.5 right-1.5 h-5 w-5 border-t border-r border-[#e7ca8d]/45"></span>
+    </span>
+    <!-- Bottom-Left Corner -->
+    <span class="absolute bottom-0 left-0 h-11 w-11 border-b-[1.5px] border-l-[1.5px] border-[#e7ca8d]/80">
+      <span class="absolute bottom-1.5 left-1.5 h-5 w-5 border-b border-l border-[#e7ca8d]/40"></span>
+    </span>
+    <!-- Bottom-Right Corner -->
+    <span class="absolute bottom-0 right-0 h-11 w-11 border-b-[1.5px] border-r-[1.5px] border-[#e7ca8d]/80">
+      <span class="absolute bottom-1.5 right-1.5 h-5 w-5 border-b border-r border-[#e7ca8d]/40"></span>
+    </span>
+  </div>
+
+  <!-- Layer 3 (Foreground Content): Elevated Names & Quote in Upper Night Sky -->
+  <div class="relative z-20 flex flex-col items-center text-center mt-1 px-4 max-w-[360px]">
+    {guest && (
+      <div
+        class="hero-reveal mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#e6ca8e]/65 bg-[#1c1510]/65 px-3.5 py-1 backdrop-blur-md shadow-md"
+      >
+        <span class="text-[#ebd093] text-[9.5px]">✦</span>
+        <span class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#f7e7c2]">
+          {guest.familyName} · {guest.tableNumber}
+        </span>
+        <span class="text-[#ebd093] text-[9.5px]">✦</span>
+      </div>
+    )}
+
+    <h1 class="hero-reveal flex flex-col items-center leading-none">
+      <span
+        class="font-names text-[62px] sm:text-[72px] leading-[1.02] bg-gradient-to-b from-[#fff7e0] via-[#eed293] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(14,10,7,0.88)] px-3"
+      >
+        {weddingConfig.couple.bride}
+      </span>
+      <span class="font-serif italic text-[22px] text-[#efd59a] drop-shadow-[0_2px_10px_rgba(14,10,7,0.88)] -my-2.5">
+        &amp;
+      </span>
+      <span
+        class="font-names text-[62px] sm:text-[72px] leading-[1.02] bg-gradient-to-b from-[#fff7e0] via-[#eed293] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(14,10,7,0.88)] px-3"
+      >
+        {weddingConfig.couple.groom}
+      </span>
+    </h1>
+
+    <p class="hero-reveal mt-1.5 font-serif italic text-[15.5px] sm:text-[16.5px] text-[#f9f1e2] drop-shadow-[0_2px_12px_rgba(14,10,7,0.92)] leading-snug max-w-[295px]">
+      {weddingConfig.hero.quote}
+    </p>
+  </div>
+
+  <!-- Bottom Scroll Cue -->
+  <a
+    href="#la-fecha"
+    class="hero-reveal relative z-20 flex flex-col items-center gap-1.5 text-[#fbf4e4] pb-3 focus:outline-none"
+    aria-label="Deslizar hacia abajo"
+  >
+    <span class="font-serif italic text-[15.5px] tracking-wide border border-[#e6ca8e]/50 bg-[#1c1510]/60 px-4 py-1 rounded-full backdrop-blur-md shadow-md">
+      Desliza hacia abajo
+    </span>
+    <svg
+      class="w-5 h-5 text-[#f0d598] drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] animate-float-slow"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </a>
+</section>

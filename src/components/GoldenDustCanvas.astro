@@ -1,0 +1,105 @@
+---
+// Lightweight GPU-friendly floating golden stardust / bokeh overlay
+---
+
+<canvas
+  id="ambient-gold-dust"
+  class="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] md:max-w-[540px] h-[100svh] z-30 opacity-75"
+  aria-hidden="true"
+></canvas>
+
+<script>
+  const canvas = document.getElementById('ambient-gold-dust') as HTMLCanvasElement | null;
+
+  if (canvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      let width = 0;
+      let height = 0;
+      let rafId = 0;
+      let paused = false;
+
+      interface Dust {
+        x: number;
+        y: number;
+        r: number;
+        vy: number;
+        vx: number;
+        phase: number;
+        speed: number;
+        maxAlpha: number;
+      }
+
+      const isMobile = window.innerWidth < 768;
+      const particleCount = isMobile ? 18 : 28;
+      let particles: Dust[] = [];
+
+      function resize() {
+        if (!canvas || !ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const rect = canvas.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (particles.length === 0) {
+          particles = Array.from({ length: particleCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1 + Math.random() * 2.4,
+            vy: -(0.12 + Math.random() * 0.28),
+            vx: (Math.random() - 0.5) * 0.16,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.012 + Math.random() * 0.022,
+            maxAlpha: 0.22 + Math.random() * 0.42,
+          }));
+        }
+      }
+
+      function render() {
+        if (!ctx || paused) return;
+        ctx.clearRect(0, 0, width, height);
+
+        for (const p of particles) {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.phase * 0.6) * 0.08;
+          p.phase += p.speed;
+
+          if (p.y < -12) {
+            p.y = height + 12;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -12) p.x = width + 12;
+          if (p.x > width + 12) p.x = -12;
+
+          const alpha = p.maxAlpha * (0.45 + 0.55 * Math.sin(p.phase));
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.8);
+          g.addColorStop(0, `rgba(255, 248, 220, ${alpha})`);
+          g.addColorStop(0.5, `rgba(218, 179, 102, ${alpha * 0.65})`);
+          g.addColorStop(1, 'rgba(218, 179, 102, 0)');
+
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        rafId = requestAnimationFrame(render);
+      }
+
+      resize();
+      render();
+
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        paused = document.hidden;
+        if (!paused) {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(render);
+        }
+      });
+    }
+  }
+</script>

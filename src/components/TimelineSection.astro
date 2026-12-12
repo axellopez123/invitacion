@@ -1,0 +1,147 @@
+---
+import { weddingConfig, type TimelineEvent } from '../data/wedding';
+
+const events = weddingConfig.timeline;
+
+function renderIconType(icon: TimelineEvent['icon']) {
+  return icon;
+}
+---
+
+<section id="horario" class="relative py-16 px-5 overflow-hidden">
+  <div class="reveal-up text-center mb-12">
+    <p class="font-sans text-[10px] uppercase tracking-[0.28em] text-[#9b7c4a]">
+      ✦ Nuestro Gran Día ✦
+    </p>
+    <h2 class="mt-1 font-script text-[48px] leading-tight text-gold-foil">
+      Itinerario
+    </h2>
+    <p class="mt-1 font-serif italic text-[16px] text-[#7c6651]">
+      Cada instante planeado para celebrar juntos
+    </p>
+  </div>
+
+  <!-- Vertical Champagne-Gold Timeline Axis -->
+  <div class="relative mx-auto max-w-[430px]">
+    <!-- Static subtle track -->
+    <div
+      class="pointer-events-none absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-px bg-[#e7d6b7]"
+      aria-hidden="true"
+    >
+    </div>
+    <!-- Animated scroll-progress gold line -->
+    <div
+      id="timeline-progress-line"
+      class="pointer-events-none absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[1.5px] origin-top scale-y-0 bg-gradient-to-b from-[#d9ba7b] via-[#b88f46] to-[#e4ca90]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- Top & Bottom Finial Diamonds -->
+    <div
+      class="pointer-events-none absolute left-1/2 -top-2 -translate-x-1/2 text-[#c6a05b] text-[12px]"
+      aria-hidden="true"
+    >
+      ✦
+    </div>
+    <div
+      class="pointer-events-none absolute left-1/2 -bottom-2 -translate-x-1/2 text-[#c6a05b] text-[12px]"
+      aria-hidden="true"
+    >
+      ✦
+    </div>
+
+    <div class="space-y-12 py-6">
+      {events.map((event, idx) => {
+        const isEven = idx % 2 === 0;
+        const iconType = renderIconType(event.icon);
+
+        return (
+          <div class="timeline-item relative grid grid-cols-2 items-center gap-6">
+            <!-- Center Gold Node -->
+            <span
+              class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#d6b77d] bg-[#fbf8f3] shadow-xs"
+              aria-hidden="true"
+            >
+              <span class="h-2 w-2 rotate-45 bg-[#c6a05b]"></span>
+            </span>
+
+            {/* Illustration Side */}
+            <div
+              class:list={[
+                'flex justify-center',
+                isEven ? 'order-1 pr-3' : 'order-2 pl-3',
+              ]}
+              data-parallax={isEven ? '-10' : '10'}
+            >
+              <div class="flex h-24 w-24 items-center justify-center rounded-full border border-[#e4cfa7]/65 bg-gradient-to-b from-[#fffdf9] to-[#f7efe0] p-4 shadow-[0_12px_26px_-18px_rgba(146,112,56,0.45)]">
+                {iconType === 'rings' && (
+                  <svg viewBox="0 0 64 64" class="h-14 w-14" fill="none" stroke="#b89048" stroke-width="1.5">
+                    <circle cx="25" cy="36" r="14" />
+                    <circle cx="40" cy="36" r="14" />
+                    <path d="M25 14 L29 20 L25 22 L21 20 Z" fill="#e5ca8c" stroke="#b89048" stroke-width="1.2" />
+                    <path d="M18 11 L20 14 M32 11 L30 14 M25 8 L25 11" stroke-linecap="round" />
+                  </svg>
+                )}
+                {iconType === 'cocktail' && (
+                  <svg viewBox="0 0 64 64" class="h-14 w-14" fill="none" stroke="#b89048" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M18 18 L28 18 L25 36 C24.5 39 21.5 39 21 36 Z" fill="#f7ebd2" />
+                    <path d="M23 39 L23 51 M18 51 L28 51" />
+                    <path d="M36 16 L46 18 L40 36 C39 39 36 38.5 36 35.5 Z" fill="#f7ebd2" />
+                    <path d="M38 39 L36 51 M31 50 L41 52" />
+                    <circle cx="32" cy="11" r="1.4" fill="#d6b26d" />
+                    <circle cx="29" cy="15" r="1" fill="#d6b26d" />
+                  </svg>
+                )}
+                {iconType === 'arch' && (
+                  <svg viewBox="0 0 64 64" class="h-14 w-14" fill="none" stroke="#b89048" stroke-width="1.5">
+                    <path d="M14 54 L14 28 C14 16, 22 10, 32 8 C42 10, 50 16, 50 28 L50 54" />
+                    <path d="M20 54 L20 29 C20 20, 25 15, 32 14 C39 15, 44 20, 44 29 L44 54" stroke-dasharray="2 2" />
+                    <circle cx="32" cy="8" r="3" fill="#e5ca8c" />
+                    <circle cx="15" cy="24" r="3.5" fill="#f7ebd2" />
+                    <circle cx="49" cy="24" r="3.5" fill="#f7ebd2" />
+                  </svg>
+                )}
+                {iconType === 'dinner' && (
+                  <svg viewBox="0 0 64 64" class="h-14 w-14" fill="none" stroke="#b89048" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M12 42 C12 29, 21 22, 32 22 C43 22, 52 29, 52 42 Z" fill="#f7ebd2" />
+                    <line x1="8" y1="45" x2="56" y2="45" />
+                    <circle cx="32" cy="18" r="2.8" fill="#e5ca8c" />
+                    <path d="M24 34 C26 30, 30 28, 34 28" stroke="#d8b97c" />
+                  </svg>
+                )}
+                {iconType === 'dance' && (
+                  <svg viewBox="0 0 64 64" class="h-14 w-14" fill="none" stroke="#b89048" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M26 44 L26 20 L46 15 L46 39" />
+                    <ellipse cx="22" cy="44" rx="4.5" ry="3.2" fill="#e5ca8c" />
+                    <ellipse cx="42" cy="39" rx="4.5" ry="3.2" fill="#e5ca8c" />
+                    <path d="M14 22 L16 26 L14 30 L12 26 Z" fill="#e5ca8c" stroke="none" />
+                    <path d="M52 26 L53.5 29 L52 32 L50.5 29 Z" fill="#e5ca8c" stroke="none" />
+                  </svg>
+                )}
+              </div>
+            </div>
+
+            {/* Text Side */}
+            <div
+              class:list={[
+                'flex flex-col',
+                isEven ? 'order-2 pl-3 text-left' : 'order-1 pr-3 text-right',
+              ]}
+            >
+              <span class="font-serif italic text-[22px] font-medium text-gold-foil leading-none">
+                {event.time}
+              </span>
+              <h3 class="mt-1.5 font-serif text-[19px] font-semibold text-[#47372a] leading-snug">
+                {event.title}
+              </h3>
+              <p class="mt-1 font-serif text-[14px] text-[#7a6550] leading-snug">
+                {event.subtitle}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,209 @@
+---
+import { weddingConfig } from '../data/wedding';
+
+const cards = [
+  { id: 'day', value: weddingConfig.date.day, label: 'DÍA' },
+  { id: 'month', value: weddingConfig.date.month, label: 'MES' },
+  { id: 'year', value: weddingConfig.date.year, label: 'AÑO' },
+];
+---
+
+<section id="la-fecha" class="relative py-16 px-6 text-center overflow-hidden">
+  <!-- Subtle background botanical crest -->
+  <div
+    class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 w-[320px] opacity-25"
+    data-parallax="-14"
+  >
+    <svg viewBox="0 0 320 90" fill="none" aria-hidden="true">
+      <path
+        d="M24 52 C88 26, 130 22, 160 44 C190 22, 232 26, 296 52"
+        stroke="#c6a05b"
+        stroke-width="1"
+      />
+      <circle cx="160" cy="44" r="4" fill="#d8b572" />
+    </svg>
+  </div>
+
+  <div class="reveal-up relative z-10">
+    <h2 class="font-script text-[48px] leading-tight text-gold-foil">
+      La Fecha
+    </h2>
+    <p class="mt-1 font-sans text-[11px] uppercase tracking-[0.26em] text-[#8d6f40]">
+      ✦ Rasca para revelar la fecha ✦
+    </p>
+  </div>
+
+  <!-- Three Gold Foil Scratch Cards -->
+  <div class="reveal-up mt-8 grid grid-cols-3 gap-3 sm:gap-4 max-w-[380px] mx-auto">
+    {cards.map((card) => (
+      <div class="flex flex-col items-center">
+        <div
+          class="scratch-card relative w-full aspect-[4/4.3] rounded-2xl overflow-hidden border border-[#dec490]/75 bg-gradient-to-b from-[#fffdf9] to-[#f6efe3] shadow-[0_10px_24px_-12px_rgba(146,112,56,0.32)] flex items-center justify-center select-none"
+          data-scratch-card={card.id}
+        >
+          <!-- Revealed Date Value underneath -->
+          <div class="flex flex-col items-center justify-center px-2">
+            <span class="font-serif text-[26px] sm:text-[30px] font-medium text-[#7b5b2a] tracking-tight leading-none">
+              {card.value}
+            </span>
+          </div>
+
+          <!-- Scratchable Metallic Gold Foil Canvas -->
+          <canvas
+            class="scratch-canvas absolute inset-0 h-full w-full cursor-pointer touch-none transition-opacity duration-500"
+            aria-label={`Rascar para revelar ${card.label.toLowerCase()}`}
+          ></canvas>
+        </div>
+        <span class="mt-2.5 font-sans text-[10px] uppercase tracking-[0.24em] text-[#9b7d4c]">
+          {card.label}
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <!-- Reveal celebration note & 1-tap accessibility fallback -->
+  <div class="mt-6 flex flex-col items-center gap-2">
+    <p
+      id="scratch-celebration"
+      class="font-serif italic text-[19px] text-[#7c5d2c] opacity-0 translate-y-2 transition-all duration-500"
+    >
+      {weddingConfig.date.weekday}, {weddingConfig.date.displayFull} · {weddingConfig.date.timeLabel}
+    </p>
+
+    <button
+      id="reveal-all-date-btn"
+      type="button"
+      class="font-sans text-[10px] uppercase tracking-[0.22em] text-[#a58552] underline decoration-[#d6bc8e] underline-offset-4 transition hover:text-[#7c5d2c]"
+    >
+      o toca aquí para revelar
+    </button>
+  </div>
+</section>
+
+<script>
+  const cardEls = Array.from(document.querySelectorAll<HTMLElement>('[data-scratch-card]'));
+  const celebrationEl = document.getElementById('scratch-celebration');
+  const revealAllBtn = document.getElementById('reveal-all-date-btn');
+
+  let revealedCount = 0;
+
+  function checkAllRevealed() {
+    if (revealedCount >= cardEls.length) {
+      celebrationEl?.classList.remove('opacity-0', 'translate-y-2');
+      if (revealAllBtn) revealAllBtn.style.display = 'none';
+    }
+  }
+
+  const revealFns: Array<() => void> = [];
+
+  cardEls.forEach((card) => {
+    const canvas = card.querySelector<HTMLCanvasElement>('.scratch-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+
+    let isDrawing = false;
+    let isRevealed = false;
+    let strokeSamples = 0;
+
+    function paintGoldFoil() {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = card.getBoundingClientRect();
+      const w = Math.max(80, rect.width);
+      const h = Math.max(80, rect.height);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Rich champagne gold brushed foil gradient matching the video
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#f7ebd1');
+      grad.addColorStop(0.28, '#e3c485');
+      grad.addColorStop(0.55, '#f2dfb4');
+      grad.addColorStop(0.82, '#cda459');
+      grad.addColorStop(1, '#e8cf97');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle foil sheen lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 1;
+      for (let i = -h; i < w + h; i += 7) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i - h * 0.45, h);
+        ctx.stroke();
+      }
+
+      // Delicate center sparkle icon on foil
+      ctx.fillStyle = 'rgba(255, 252, 244, 0.72)';
+      ctx.font = '14px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦', w / 2, h / 2);
+    }
+
+    function markRevealed() {
+      if (isRevealed || !canvas) return;
+      isRevealed = true;
+      canvas.style.opacity = '0';
+      canvas.style.pointerEvents = 'none';
+      revealedCount += 1;
+      checkAllRevealed();
+    }
+
+    revealFns.push(markRevealed);
+
+    function scratchAt(clientX: number, clientY: number) {
+      if (isRevealed || !canvas || !ctx) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      strokeSamples += 1;
+      // Check scratched percentage periodically for mobile efficiency
+      if (strokeSamples % 6 === 0) {
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        const step = 32; // sample every 8th pixel
+        let total = 0;
+        for (let i = 3; i < img.length; i += step) {
+          total += 1;
+          if (img[i] < 40) cleared += 1;
+        }
+        if (total > 0 && cleared / total > 0.34) {
+          markRevealed();
+        }
+      }
+    }
+
+    paintGoldFoil();
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      scratchAt(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      scratchAt(e.clientX, e.clientY);
+    });
+
+    const stop = () => {
+      isDrawing = false;
+    };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+  });
+
+  revealAllBtn?.addEventListener('click', () => {
+    revealFns.forEach((fn) => fn());
+  });
+</script>

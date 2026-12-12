@@ -1,0 +1,360 @@
+---
+import { getAllGuests, type GuestFamily } from '../data/guests';
+import { weddingConfig } from '../data/wedding';
+
+interface Props {
+  guest?: GuestFamily;
+}
+
+const { guest } = Astro.props;
+const allGuests = getAllGuests();
+---
+
+<section id="invitacion" class="relative py-12 px-5 overflow-hidden">
+  <!-- Minimalist Haute-Couture Double-Hairline Gold Card -->
+  <div
+    class="reveal-up relative mx-auto max-w-[420px] rounded-[2px] border border-[#d6b77c]/85 bg-[#fffdf9]/92 py-12 sm:py-14 px-7 sm:px-10 text-center backdrop-blur-[2px] shadow-[0_22px_50px_-28px_rgba(128,96,46,0.28)]"
+  >
+    <!-- Recessed Fine Inner Hairline Border -->
+    <div
+      class="pointer-events-none absolute inset-2.5 border border-[#e3ca99]/70"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- Minimalist Geometric Gold Corner Accents -->
+    <span class="pointer-events-none absolute -top-[1px] -left-[1px] h-5 w-5 border-t-[2px] border-l-[2px] border-[#c49b52]" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -top-[1px] -right-[1px] h-5 w-5 border-t-[2px] border-r-[2px] border-[#c49b52]" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -bottom-[1px] -left-[1px] h-5 w-5 border-b-[2px] border-l-[2px] border-[#c49b52]" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -bottom-[1px] -right-[1px] h-5 w-5 border-b-[2px] border-r-[2px] border-[#c49b52]" aria-hidden="true"></span>
+
+    <!-- Delicate top monogram ornament -->
+    <div class="relative z-10 flex flex-col items-center">
+      <div class="flex items-center gap-2.5 text-[#c6a05b] mb-4">
+        <span class="h-px w-8 bg-gradient-to-r from-transparent to-[#cfa75c]"></span>
+        <span class="font-serif italic text-[17px] text-gold-foil">A &amp; A</span>
+        <span class="h-px w-8 bg-gradient-to-l from-transparent to-[#cfa75c]"></span>
+      </div>
+
+      <p class="mx-auto max-w-[260px] text-balance font-sans text-[9.5px] sm:text-[10px] uppercase tracking-[0.2em] text-[#8d6f40] leading-[1.75]">
+        Con la bendición de Dios y el amor de nuestros padres
+      </p>
+
+      <div class="mt-6 w-full max-w-[290px]">
+        <p class="font-names text-[54px] leading-[1.08] text-gold-foil px-2">
+          {weddingConfig.couple.bride}
+        </p>
+        <p class="mt-1 font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#8d745a]">
+          Hija de
+        </p>
+        <p class="mt-1 font-serif text-[15.5px] leading-snug text-[#5c4b3c]">
+          <span class="block">{weddingConfig.couple.brideParents.mother}</span>
+          <span class="block font-serif italic text-[13px] text-[#b8914b] leading-tight my-0.5">&amp;</span>
+          <span class="block">{weddingConfig.couple.brideParents.father}</span>
+        </p>
+      </div>
+
+      <p class="my-4 font-serif italic text-[24px] text-[#b8914b]">&amp;</p>
+
+      <div class="w-full max-w-[290px]">
+        <p class="font-names text-[54px] leading-[1.08] text-gold-foil px-2">
+          {weddingConfig.couple.groom}
+        </p>
+        <p class="mt-1 font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#8d745a]">
+          Hijo de
+        </p>
+        <p class="mt-1 font-serif text-[15.5px] leading-snug text-[#5c4b3c]">
+          <span class="block">{weddingConfig.couple.groomParents.mother}</span>
+          <span class="block font-serif italic text-[13px] text-[#b8914b] leading-tight my-0.5">&amp;</span>
+          <span class="block">{weddingConfig.couple.groomParents.father}</span>
+        </p>
+      </div>
+
+      <div class="my-6 flex items-center gap-3 text-[#c6a05b]">
+        <span class="h-px w-10 bg-gradient-to-r from-transparent to-[#d6b984]"></span>
+        <span class="text-[11px]">✦</span>
+        <span class="h-px w-10 bg-gradient-to-l from-transparent to-[#d6b984]"></span>
+      </div>
+
+      <h3 class="font-script text-[32px] text-gold-foil leading-tight">
+        Querida Familia y Amigos
+      </h3>
+      <p class="mt-2 font-serif text-[16px] leading-relaxed text-[#675544] max-w-[295px]">
+        {guest?.personalMessage ??
+          'Acompáñennos en una velada inolvidable llena de amor, alegría y recuerdos eternos al comenzar nuestro para siempre.'}
+      </p>
+    </div>
+  </div>
+
+  <!-- PERSONALIZED FAMILY PASS (when visiting /invitado/[slug]) -->
+  {guest ? (
+    <div
+      id="pase-familiar"
+      class="reveal-up relative mx-auto mt-10 max-w-[420px] rounded-[26px] border border-[#d7ba83]/75 bg-gradient-to-b from-[#fffdf9] via-[#fbf6ed] to-[#f5ecde] p-6 sm:p-7 shadow-[0_22px_50px_-24px_rgba(128,96,46,0.34)]"
+      data-guest-slug={guest.slug}
+      data-guest-name={guest.familyName}
+      data-guest-table={`${guest.tableNumber} (${guest.tableName})`}
+      data-guest-seats={guest.seats}
+      data-whatsapp={weddingConfig.rsvp.whatsappNumber}
+    >
+      <!-- Inner luxury hairline border -->
+      <div class="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#dfc89a]/55"></div>
+
+      <div class="relative z-10 text-center">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[#d9be8a]/70 bg-[#fbf8f3] px-3.5 py-1 font-sans text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#8d6b34]">
+          ✦ Pase Familiar Exclusivo ✦
+        </span>
+
+        <h3 class="mt-3 font-serif text-[32px] font-medium text-[#463629] leading-tight">
+          {guest.familyName}
+        </h3>
+        <p class="mt-1 font-serif italic text-[16px] text-[#826a51]">
+          Hemos reservado con mucho cariño su lugar especial
+        </p>
+
+        <!-- Table & Reserved Seats Medallions -->
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-[#dfcaa0]/75 bg-[#fffdf9]/90 px-3 py-4 shadow-xs">
+            <p class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#9c7d4b]">
+              Mesa Asignada
+            </p>
+            <p class="mt-1 font-serif text-[27px] font-semibold text-gold-foil leading-none">
+              {guest.tableNumber}
+            </p>
+            <p class="mt-1.5 font-serif italic text-[13.5px] text-[#6d5946] leading-tight">
+              {guest.tableName}
+            </p>
+            <p class="mt-0.5 font-sans text-[9px] uppercase tracking-[0.15em] text-[#9e876d]">
+              {guest.zone}
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-[#dfcaa0]/75 bg-[#fffdf9]/90 px-3 py-4 shadow-xs flex flex-col justify-between">
+            <p class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#9c7d4b]">
+              Lugares Reservados
+            </p>
+            <p class="mt-1 font-serif text-[27px] font-semibold text-gold-foil leading-none">
+              {guest.seats} {guest.seats === 1 ? 'Lugar' : 'Lugares'}
+            </p>
+            <!-- Visual seat indicators -->
+            <div class="mt-2 flex items-center justify-center gap-1.5" aria-hidden="true">
+              {Array.from({ length: guest.seats }).map(() => (
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#f4e8d1] text-[10px] text-[#9a7335] border border-[#dec491]">
+                  ✦
+                </span>
+              ))}
+            </div>
+            <p class="mt-1 font-sans text-[9px] uppercase tracking-[0.15em] text-[#9e876d]">
+              Pase Personal
+            </p>
+          </div>
+        </div>
+
+        <!-- Family Members Invited -->
+        <div class="mt-5 rounded-2xl border border-[#e5d4b4]/65 bg-[#fffdf9]/70 px-4 py-3.5 text-left">
+          <p class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#9a7b49] text-center mb-2.5">
+            Invitados en este pase
+          </p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-center sm:text-left">
+            {guest.members.map((member) => (
+              <li class="flex items-center justify-center sm:justify-start gap-2 font-serif text-[15.5px] text-[#524234]">
+                <span class="text-[#c6a05b] text-[10px]">◆</span>
+                <span>{member}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Interactive RSVP Confirmation Form -->
+        <div class="mt-6 border-t border-[#e3d1b0]/70 pt-5">
+          <p class="font-sans text-[10px] uppercase tracking-[0.24em] text-[#8d6f40]">
+            Confirmar Asistencia · Antes del {weddingConfig.rsvp.deadline}
+          </p>
+
+          <form id="rsvp-form" class="mt-4 space-y-3.5 text-left">
+            <div>
+              <label
+                for="rsvp-seats"
+                class="block font-sans text-[10px] uppercase tracking-[0.18em] text-[#7c6449] mb-1.5 text-center"
+              >
+                ¿Cuántos lugares confirmarán?
+              </label>
+              <select
+                id="rsvp-seats"
+                class="w-full rounded-xl border border-[#d8be8f] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[16px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+              >
+                {Array.from({ length: guest.seats }, (_, i) => guest.seats - i).map((num) => (
+                  <option value={String(num)}>
+                    Sí asistiremos — {num} {num === 1 ? 'lugar confirmado' : 'lugares confirmados'}
+                  </option>
+                ))}
+                <option value="0">Lamentablemente no podremos asistir</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                for="rsvp-note"
+                class="block font-sans text-[10px] uppercase tracking-[0.18em] text-[#7c6449] mb-1.5 text-center"
+              >
+                Mensaje o canción para los novios (opcional)
+              </label>
+              <input
+                id="rsvp-note"
+                type="text"
+                maxlength="140"
+                placeholder="Ej. ¡Qué emoción! No puede faltar cumbia..."
+                class="w-full rounded-xl border border-[#e0cb9f] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[15.5px] text-[#463629] placeholder:text-[#b29f88] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn-gold w-full cursor-pointer rounded-full py-3 font-sans text-[11px] font-medium uppercase tracking-[0.24em]"
+            >
+              Confirmar por WhatsApp &amp; Guardar
+            </button>
+          </form>
+
+          <div
+            id="rsvp-confirmed-box"
+            class="hidden mt-4 rounded-2xl border border-[#c8a35d]/70 bg-[#fbf4e4] px-4 py-3.5 text-center"
+          >
+            <p class="font-sans text-[10px] uppercase tracking-[0.22em] text-[#8d682d]">
+              ✦ Confirmación Registrada ✦
+            </p>
+            <p id="rsvp-confirmed-text" class="mt-1 font-serif text-[16px] text-[#4e3d2f]"></p>
+            <a
+              id="rsvp-whatsapp-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-2.5 inline-flex items-center gap-2 rounded-full border border-[#c6a05b] bg-[#fffdf9] px-4 py-1.5 font-sans text-[10px] uppercase tracking-[0.2em] text-[#7c5d2c] hover:bg-[#f6ecd7]"
+            >
+              Enviar confirmación por WhatsApp ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div
+      id="buscar-familia"
+      class="reveal-up relative mx-auto mt-10 max-w-[420px] rounded-[24px] border border-[#dec494]/70 bg-gradient-to-b from-[#fffdf9] to-[#f6efe2] p-6 text-center shadow-[0_18px_40px_-24px_rgba(128,96,46,0.28)]"
+    >
+      <p class="font-sans text-[10px] uppercase tracking-[0.25em] text-[#967642]">
+        ✦ Invitación Personalizada por Familia ✦
+      </p>
+      <h3 class="mt-2 font-serif text-[26px] text-[#463629]">
+        Consulta tu Mesa y Lugares
+      </h3>
+      <p class="mt-1.5 font-serif italic text-[15.5px] text-[#78634e]">
+        Cada familia cuenta con un enlace único con su mesa asignada y número de lugares reservados.
+      </p>
+
+      <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+        <select
+          id="family-jump-select"
+          aria-label="Seleccionar familia invitada"
+          class="flex-1 rounded-full border border-[#d8be8f] bg-[#fffdf9] px-4 py-2.5 font-serif text-[16px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+        >
+          <option value="">Elige una familia para ver su pase...</option>
+          {allGuests.map((f) => (
+            <option value={`/invitado/${f.slug}`}>
+              {f.familyName} — {f.tableNumber} ({f.seats} lugares)
+            </option>
+          ))}
+        </select>
+        <button
+          id="family-jump-btn"
+          type="button"
+          class="btn-gold cursor-pointer rounded-full px-5 py-2.5 font-sans text-[10.5px] font-medium uppercase tracking-[0.2em]"
+        >
+          Abrir Pase
+        </button>
+      </div>
+
+      <div class="mt-4 pt-3.5 border-t border-[#e5d5b6]/65 flex items-center justify-center">
+        <a
+          href="/enlaces"
+          class="font-sans text-[10px] uppercase tracking-[0.2em] text-[#8d6b34] underline decoration-[#d6bc8e] underline-offset-4 hover:text-[#65491e]"
+        >
+          Ver todos los links únicos por familia →
+        </a>
+      </div>
+    </div>
+  )}
+</section>
+
+<script>
+  // Personalized RSVP handling
+  const passEl = document.getElementById('pase-familiar');
+  const rsvpForm = document.getElementById('rsvp-form') as HTMLFormElement | null;
+  const seatsSelect = document.getElementById('rsvp-seats') as HTMLSelectElement | null;
+  const noteInput = document.getElementById('rsvp-note') as HTMLInputElement | null;
+  const confirmedBox = document.getElementById('rsvp-confirmed-box');
+  const confirmedText = document.getElementById('rsvp-confirmed-text');
+  const waLink = document.getElementById('rsvp-whatsapp-link') as HTMLAnchorElement | null;
+
+  if (passEl && rsvpForm && seatsSelect) {
+    const slug = passEl.dataset.guestSlug || '';
+    const familyName = passEl.dataset.guestName || '';
+    const tableInfo = passEl.dataset.guestTable || '';
+    const whatsapp = passEl.dataset.whatsapp || '';
+    const storageKey = `boda-aa-rsvp-${slug}`;
+
+    function buildWhatsAppUrl(seatsVal: string, note: string) {
+      const attending = Number(seatsVal) > 0;
+      const body = attending
+        ? `¡Hola Alejandra y Axel! Somos la ${familyName} (${tableInfo}). Confirmamos nuestra asistencia con ${seatsVal} ${Number(seatsVal) === 1 ? 'lugar' : 'lugares'}.${note ? ` Mensaje: "${note}"` : ''}`
+        : `Hola Alejandra y Axel, somos la ${familyName}. Lamentablemente en esta ocasión no podremos acompañarlos, les deseamos toda la felicidad.${note ? ` Mensaje: "${note}"` : ''}`;
+      return `https://wa.me/${whatsapp}?text=${encodeURIComponent(body)}`;
+    }
+
+    function showConfirmedState(seatsVal: string, note: string) {
+      if (!confirmedBox || !confirmedText || !waLink) return;
+      const attending = Number(seatsVal) > 0;
+      confirmedText.textContent = attending
+        ? `${familyName}: confirmaron ${seatsVal} ${Number(seatsVal) === 1 ? 'lugar' : 'lugares'} en ${tableInfo}. ¡Nos hará muy felices verlos!`
+        : `${familyName}: agradecemos mucho habernos avisado. Los llevaremos en el corazón.`;
+      waLink.href = buildWhatsAppUrl(seatsVal, note);
+      confirmedBox.classList.remove('hidden');
+    }
+
+    // Restore saved RSVP if returning guest
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { seats: string; note: string };
+        seatsSelect.value = parsed.seats;
+        if (noteInput && parsed.note) noteInput.value = parsed.note;
+        showConfirmedState(parsed.seats, parsed.note || '');
+      }
+    } catch {
+      // ignore storage errors on private browsing
+    }
+
+    rsvpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const seatsVal = seatsSelect.value;
+      const note = noteInput?.value.trim() || '';
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ seats: seatsVal, note }));
+      } catch {
+        // ignore storage errors
+      }
+      showConfirmedState(seatsVal, note);
+      const url = buildWhatsAppUrl(seatsVal, note);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  // Homepage quick family jumper
+  const jumpSelect = document.getElementById('family-jump-select') as HTMLSelectElement | null;
+  const jumpBtn = document.getElementById('family-jump-btn');
+  jumpBtn?.addEventListener('click', () => {
+    if (jumpSelect && jumpSelect.value) {
+      window.location.href = jumpSelect.value;
+    }
+  });
+</script>

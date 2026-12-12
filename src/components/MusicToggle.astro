@@ -1,0 +1,221 @@
+---
+import { weddingConfig } from '../data/wedding';
+
+const { music } = weddingConfig;
+---
+
+<!-- Discreet Floating Vinyl & Animated Equalizer Ambient Music Player -->
+<div
+  id="music-player-dock"
+  class="fixed bottom-4 right-4 z-40 flex items-center"
+  data-audio-src={music.src}
+>
+  <!-- Optional custom song file: drop your MP3 at public/audio/nuestra-cancion.mp3 -->
+  <audio id="wedding-bg-audio" preload="none" loop playsinline></audio>
+
+  <button
+    id="music-toggle-btn"
+    type="button"
+    aria-label="Reproducir o pausar música ambiental"
+    aria-pressed="false"
+    class="group flex cursor-pointer items-center gap-2.5 rounded-full border border-[#e6cb93]/85 bg-[#fbf8f3]/92 pl-1.5 pr-3.5 py-1.5 backdrop-blur-md shadow-[0_14px_32px_-8px_rgba(120,86,34,0.42)] transition-all duration-300 hover:border-[#c9a156] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b]"
+  >
+    <!-- Spinning Luxury Vinyl Record Disc -->
+    <span
+      id="vinyl-disc"
+      class="vinyl-disc relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-[0_4px_12px_rgba(64,46,24,0.35)]"
+      style="background: radial-gradient(circle, #2a211b 0%, #2a211b 26%, #453528 28%, #1e1712 36%, #3d2e22 48%, #1c1510 62%, #3a2c20 76%, #1f1813 100%);"
+    >
+      <!-- Subtle specular light sheen across vinyl grooves -->
+      <span
+        class="pointer-events-none absolute inset-0 rounded-full opacity-45"
+        style="background: conic-gradient(from 35deg, transparent 0deg, rgba(242, 214, 152, 0.55) 28deg, transparent 64deg, transparent 180deg, rgba(242, 214, 152, 0.4) 212deg, transparent 250deg);"
+      >
+      </span>
+      <!-- Champagne-Gold Vinyl Center Label -->
+      <span
+        class="relative z-10 flex h-4 w-4 items-center justify-center rounded-full border border-[#f8e6bd] bg-gradient-to-br from-[#e7ca8c] to-[#b1853b]"
+      >
+        <span class="h-1 w-1 rounded-full bg-[#2a211b]"></span>
+      </span>
+    </span>
+
+    <!-- Track Title & Animated Golden Equalizer -->
+    <span class="flex flex-col items-start text-left leading-none pr-0.5">
+      <span class="font-sans text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#9b7a44]">
+        {music.title}
+      </span>
+      <span class="mt-1 flex items-end gap-1.5">
+        <span
+          id="music-eq"
+          class="flex h-3 items-end gap-[2.5px]"
+          aria-hidden="true"
+        >
+          <span class="eq-bar w-[2px] h-full rounded-full bg-[#c69d52]"></span>
+          <span class="eq-bar w-[2px] h-full rounded-full bg-[#deb970]"></span>
+          <span class="eq-bar w-[2px] h-full rounded-full bg-[#b58a3f]"></span>
+          <span class="eq-bar w-[2px] h-full rounded-full bg-[#cfa75d]"></span>
+        </span>
+        <span id="music-status-label" class="font-serif italic text-[12px] text-[#6d5844]">
+          Tocar
+        </span>
+      </span>
+    </span>
+  </button>
+</div>
+
+<script>
+  const dock = document.getElementById('music-player-dock');
+  const toggleBtn = document.getElementById('music-toggle-btn');
+  const vinylEl = document.getElementById('vinyl-disc');
+  const eqEl = document.getElementById('music-eq');
+  const statusLabel = document.getElementById('music-status-label');
+  const audioEl = document.getElementById('wedding-bg-audio') as HTMLAudioElement | null;
+
+  const customSrc = dock?.dataset.audioSrc || '/audio/nuestra-cancion.mp3';
+
+  let audioCtx: AudioContext | null = null;
+  let isPlaying = false;
+  let usingCustomMp3 = false;
+  let customMp3Failed = false;
+  let loopTimer: number | null = null;
+  let stepIndex = 0;
+
+  // Romantic Pachelbel-inspired harp/music-box fallback progression (D major)
+  const melody = [
+    587.33, 440.0, 369.99, 440.0,
+    554.37, 440.0, 329.63, 440.0,
+    493.88, 369.99, 293.66, 369.99,
+    440.0, 369.99, 329.63, 369.99,
+    392.0, 293.66, 246.94, 293.66,
+    369.99, 293.66, 220.0, 293.66,
+    392.0, 329.63, 246.94, 329.63,
+    440.0, 329.63, 277.18, 329.63,
+  ];
+
+  function playSynthNote(freq: number) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const oscHarm = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const harmGain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    oscHarm.type = 'triangle';
+    oscHarm.frequency.setValueAtTime(freq * 2, now);
+    harmGain.gain.setValueAtTime(0.075, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.052, now + 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.95);
+
+    osc.connect(gain);
+    oscHarm.connect(harmGain);
+    harmGain.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    oscHarm.start(now);
+    osc.stop(now + 2.05);
+    oscHarm.stop(now + 2.05);
+  }
+
+  function syncUI() {
+    toggleBtn?.setAttribute('aria-pressed', String(isPlaying));
+    vinylEl?.classList.toggle('is-playing', isPlaying);
+    eqEl?.classList.toggle('is-playing', isPlaying);
+    if (statusLabel) {
+      statusLabel.textContent = isPlaying ? 'Sonando' : 'Pausa';
+    }
+  }
+
+  function startSynthFallback() {
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+
+    usingCustomMp3 = false;
+    isPlaying = true;
+    syncUI();
+
+    const triggerNext = () => {
+      if (!isPlaying || usingCustomMp3) return;
+      playSynthNote(melody[stepIndex % melody.length]);
+      stepIndex += 1;
+      loopTimer = window.setTimeout(triggerNext, 620);
+    };
+    triggerNext();
+  }
+
+  async function startMusic() {
+    if (isPlaying) return;
+
+    // Try custom MP3 first if not previously failed (respects first user gesture on mobile)
+    if (audioEl && !customMp3Failed) {
+      if (!audioEl.src) {
+        audioEl.src = customSrc;
+      }
+      audioEl.volume = 0.55;
+      try {
+        await audioEl.play();
+        usingCustomMp3 = true;
+        isPlaying = true;
+        syncUI();
+        return;
+      } catch {
+        // File missing or not yet uploaded -> smoothly fall back to acoustic wedding melody
+        customMp3Failed = true;
+        audioEl.pause();
+      }
+    }
+
+    startSynthFallback();
+  }
+
+  function stopMusic() {
+    isPlaying = false;
+    if (usingCustomMp3 && audioEl) {
+      audioEl.pause();
+    }
+    if (loopTimer !== null) {
+      clearTimeout(loopTimer);
+      loopTimer = null;
+    }
+    syncUI();
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    if (isPlaying) {
+      stopMusic();
+    } else {
+      window.dispatchEvent(new CustomEvent('playlist:stopPreview'));
+      startMusic();
+    }
+  });
+
+  // Mobile-compliant autoplay: activates directly inside the user's tap gesture on the wax seal!
+  window.addEventListener('envelope:opening', () => {
+    startMusic();
+  });
+
+  // Pause cleanly when a guest listens to a song preview in the collaborative playlist
+  window.addEventListener('music:pause', () => {
+    if (isPlaying) stopMusic();
+  });
+
+  // Pause automatically when switching apps/tabs on mobile
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isPlaying) {
+      stopMusic();
+    }
+  });
+</script>

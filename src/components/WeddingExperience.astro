@@ -1,0 +1,186 @@
+---
+import type { GuestFamily } from '../data/guests';
+import DateCountdownSection from './DateCountdownSection.astro';
+import DressCodeFooterSection from './DressCodeFooterSection.astro';
+import EnvelopeIntro from './EnvelopeIntro.astro';
+import GoldenDustCanvas from './GoldenDustCanvas.astro';
+import HeroSection from './HeroSection.astro';
+import InvitationCardSection from './InvitationCardSection.astro';
+import LocationMapSection from './LocationMapSection.astro';
+import MusicToggle from './MusicToggle.astro';
+import PhotoGallerySection from './PhotoGallerySection.astro';
+import PlaylistSection from './PlaylistSection.astro';
+import TimelineSection from './TimelineSection.astro';
+
+interface Props {
+  guest?: GuestFamily;
+}
+
+const { guest } = Astro.props;
+---
+
+<EnvelopeIntro guest={guest} />
+<GoldenDustCanvas />
+
+<main class="invitation-shell">
+  <HeroSection guest={guest} />
+  <DateCountdownSection />
+  <InvitationCardSection guest={guest} />
+  <TimelineSection />
+  <PhotoGallerySection />
+  <LocationMapSection />
+  <PlaylistSection guest={guest} />
+  <DressCodeFooterSection />
+</main>
+
+<MusicToggle />
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import Lenis from 'lenis';
+
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function initMotion() {
+    if (prefersReducedMotion) return;
+
+    // Smooth wheel scrolling on desktop while keeping crisp native touch inertia on mobile
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      syncTouch: false,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // 1. Staggered hero choreography once envelope opens
+    gsap.fromTo(
+      '.hero-reveal',
+      { opacity: 0, y: 22 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 1.05,
+        stagger: 0.12,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      }
+    );
+
+    // 2. GPU-composited multi-layer parallax for all [data-parallax] elements
+    const parallaxEls = document.querySelectorAll<HTMLElement>('[data-parallax]');
+    parallaxEls.forEach((el) => {
+      const distance = Number(el.dataset.parallax || 0);
+      if (!distance) return;
+
+      gsap.fromTo(
+        el,
+        { y: -distance * 0.45 },
+        {
+          y: distance * 0.55,
+          ease: 'none',
+          force3D: true,
+          scrollTrigger: {
+            trigger: el.closest('section') || el,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.65,
+          },
+        }
+      );
+    });
+
+    // 3. Soft editorial fade-up reveals for content sections
+    document.querySelectorAll<HTMLElement>('.reveal-up').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.85,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 87%',
+            once: true,
+          },
+        }
+      );
+    });
+
+    // 4. Vertical gold timeline drawing scrub & item entrance
+    const timelineLine = document.getElementById('timeline-progress-line');
+    if (timelineLine) {
+      gsap.to(timelineLine, {
+        scaleY: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#horario',
+          start: 'top 62%',
+          end: 'bottom 78%',
+          scrub: 0.5,
+        },
+      });
+    }
+
+    document.querySelectorAll<HTMLElement>('.timeline-item').forEach((item) => {
+      gsap.fromTo(
+        item,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: item,
+            start: 'top 86%',
+            once: true,
+          },
+        }
+      );
+    });
+
+    // Handle anchor smooth scroll cleanly with Lenis
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const targetId = anchor.getAttribute('href');
+        if (!targetId || targetId === '#') return;
+        const targetEl = document.querySelector(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          lenis.scrollTo(targetEl as HTMLElement, { offset: -12 });
+        }
+      });
+    });
+
+    ScrollTrigger.refresh();
+  }
+
+  // Wait until envelope unlocks scroll so ScrollTrigger calculates accurate positions
+  let initialized = false;
+  function startOnce() {
+    if (initialized) return;
+    initialized = true;
+    initMotion();
+  }
+
+  window.addEventListener('envelope:opened', startOnce, { once: true });
+
+  // Fallback in case envelope isn't present
+  if (!document.getElementById('envelope-overlay')) {
+    startOnce();
+  }
+</script>
