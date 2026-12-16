@@ -33,10 +33,9 @@
     min-height: 100svh;
     background-color: #f3ece2;
     background-image:
-      linear-gradient(180deg, rgba(243, 236, 226, 0.84) 0%, rgba(235, 225, 210, 0.88) 100%),
-      url('/images/floral-wallpaper.jpg');
-    background-size: 100% 100%, 460px auto;
-    background-repeat: no-repeat, repeat;
+      radial-gradient(circle at 18% 12%, rgba(228, 201, 142, 0.16), transparent 46%),
+      radial-gradient(circle at 82% 88%, rgba(198, 160, 91, 0.14), transparent 50%),
+      linear-gradient(180deg, #f4ede3 0%, #ebe1d2 100%);
     overflow-x: hidden;
   }
 
@@ -47,7 +46,7 @@
   }
 }
 
-/* Luxury Invitation Shell: full-bleed on phones, editorial framed card on desktop */
+/* Luxury Invitation Shell: clean alabaster-ivory stationery surface */
 .invitation-shell {
   position: relative;
   width: 100%;
@@ -55,13 +54,7 @@
   margin-inline: auto;
   min-height: 100svh;
   background-color: var(--color-ivory);
-  /* Seamless fine-line botanical peony & rose engraving wallpaper */
-  background-image:
-    linear-gradient(180deg, rgba(251, 248, 243, 0.16) 0%, rgba(251, 248, 243, 0.22) 100%),
-    url('/images/floral-wallpaper.jpg');
-  background-size: 100% 100%, 100% auto;
-  background-position: top center, top center;
-  background-repeat: no-repeat, repeat-y;
+  background-image: linear-gradient(180deg, #fdfbf7 0%, #fbf7f0 50%, #f8f2e8 100%);
   box-shadow:
     0 30px 90px -20px rgba(74, 54, 34, 0.24),
     0 0 0 1px rgba(198, 160, 91, 0.18);
@@ -128,14 +121,25 @@
   }
 }
 
-/* Luxury Linen Envelope Paper with Ultra-Subtle Floral Emboss Hint */
+/* Luxury Light Olive-Green Handmade Cotton Envelope Paper */
 .envelope-paper {
-  background-color: #f8f2e9;
+  background-color: #778764;
   background-image:
-    linear-gradient(155deg, rgba(254, 252, 249, 0.86) 0%, rgba(247, 241, 232, 0.84) 55%, rgba(238, 229, 216, 0.9) 100%),
-    url('/images/floral-wallpaper.jpg');
-  background-size: 100% 100%, 440px auto;
-  background-position: center, center;
+    radial-gradient(circle at 50% 34%, rgba(188, 200, 168, 0.28) 0%, transparent 62%),
+    linear-gradient(155deg, #879873 0%, #748461 52%, #637352 100%);
+}
+
+.envelope-flap-top {
+  background-color: #81926e;
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(202, 214, 182, 0.28) 0%, transparent 65%),
+    linear-gradient(180deg, #8fa07b 0%, #7d8e69 65%, #6f7f5c 100%);
+}
+
+.envelope-flap-bottom {
+  background-color: #728260;
+  background-image:
+    linear-gradient(0deg, #627150 0%, #738361 55%, #80906c 100%);
 }
 
 /* Photorealistic Wax Seal Button & Destellos (Sparkle Beacon VFX) */

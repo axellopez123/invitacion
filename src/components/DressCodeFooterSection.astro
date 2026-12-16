@@ -5,12 +5,12 @@ const { dressCode, couple, date } = weddingConfig;
 ---
 
 <section id="vestimenta" class="relative pt-14 pb-20 px-6 text-center overflow-hidden">
-  <!-- Dress Code Card (matching 00:22-00:24 of Pinterest template) -->
+  <!-- Dress Code Card -->
   <div class="reveal-up mx-auto max-w-[400px]">
-    <p class="font-sans text-[10px] uppercase tracking-[0.28em] text-[#9b7c4a]">
+    <p class="font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#9b7c4a]">
       ✦ Sugerencia de Atuendo ✦
     </p>
-    <h2 class="mt-1 font-script text-[46px] leading-tight text-gold-foil">
+    <h2 class="mt-1 font-script text-[52px] sm:text-[56px] leading-tight text-gold-foil">
       Código de Vestimenta
     </h2>
 
@@ -37,34 +37,34 @@ const { dressCode, couple, date } = weddingConfig;
       </svg>
     </div>
 
-    <p class="font-serif text-[21px] italic font-medium text-[#524032]">
+    <p class="font-serif text-[25px] italic font-medium text-[#524032]">
       {dressCode.style}
     </p>
-    <p class="mt-2 font-serif text-[15.5px] text-[#74604c] leading-relaxed">
+    <p class="mt-2 font-serif text-[18.5px] text-[#74604c] leading-relaxed">
       {dressCode.description}
     </p>
 
     <!-- Recommended Pastel & Champagne Swatches -->
-    <p class="mt-6 font-sans text-[9.5px] uppercase tracking-[0.24em] text-[#9b7d4c]">
+    <p class="mt-6 font-sans text-[11px] uppercase tracking-[0.22em] text-[#9b7d4c]">
       Paleta Sugerida
     </p>
     <div class="mt-3 flex flex-wrap items-center justify-center gap-3.5">
       {dressCode.swatches.map((swatch) => (
         <div class="flex flex-col items-center gap-1.5">
           <span
-            class="h-9 w-9 rounded-full border border-[#d7be8f]/75 shadow-[inset_0_2px_4px_rgba(255,255,255,0.6),0_4px_10px_-4px_rgba(120,90,48,0.28)]"
+            class="h-10 w-10 rounded-full border border-[#d7be8f]/75 shadow-[inset_0_2px_4px_rgba(255,255,255,0.6),0_4px_10px_-4px_rgba(120,90,48,0.28)]"
             style={`background-color: ${swatch.hex};`}
             title={swatch.name}
           >
           </span>
-          <span class="font-sans text-[8.5px] uppercase tracking-[0.14em] text-[#8d7458]">
+          <span class="font-sans text-[10px] uppercase tracking-[0.12em] text-[#8d7458]">
             {swatch.name}
           </span>
         </div>
       ))}
     </div>
 
-    <p class="mt-6 font-serif italic text-[14.5px] text-[#8f7559] max-w-[310px] mx-auto">
+    <p class="mt-6 font-serif italic text-[17.5px] text-[#8f7559] max-w-[330px] mx-auto">
       {dressCode.note}
     </p>
   </div>
@@ -73,31 +73,31 @@ const { dressCode, couple, date } = weddingConfig;
   <footer class="reveal-up mt-16 pt-10 border-t border-[#e5d4b4]/75 mx-auto max-w-[380px]">
     <div class="flex items-center justify-center gap-3 text-[#c6a05b] mb-3">
       <span class="h-px w-10 bg-gradient-to-r from-transparent to-[#d6b984]"></span>
-      <span class="text-[11px]">✦</span>
+      <span class="text-[12px]">✦</span>
       <span class="h-px w-10 bg-gradient-to-l from-transparent to-[#d6b984]"></span>
     </div>
 
-    <p class="font-names text-[54px] leading-[1.08] text-gold-shimmer px-2">
+    <p class="font-names text-[60px] leading-[1.08] text-gold-shimmer px-2">
       {couple.fullNames}
     </p>
-    <p class="mt-2 font-sans text-[10px] uppercase tracking-[0.28em] text-[#9a7b49]">
+    <p class="mt-2 font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#9a7b49]">
       {date.displayFull}
     </p>
-    <p class="mt-4 font-serif italic text-[15px] text-[#856e57]">
+    <p class="mt-4 font-serif italic text-[18px] text-[#856e57]">
       ¡Gracias por ser parte de nuestra historia!
     </p>
 
     <div class="mt-6 flex items-center justify-center gap-4">
       <a
         href="#inicio"
-        class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#9a7b49] hover:text-[#6e5022] transition"
+        class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#9a7b49] hover:text-[#6e5022] transition"
       >
         Volver arriba ↑
       </a>
       <span class="text-[#d6be93]">·</span>
       <a
         href="/enlaces"
-        class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#9a7b49] hover:text-[#6e5022] transition"
+        class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#9a7b49] hover:text-[#6e5022] transition"
       >
         Enlaces por Familia
       </a>

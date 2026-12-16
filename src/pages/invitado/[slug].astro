@@ -20,7 +20,7 @@ const { guest } = Astro.props;
 
 <Layout
   title={`Invitación para ${guest.familyName} — Boda de ${weddingConfig.couple.fullNames}`}
-  description={`${guest.familyName}, hemos reservado ${guest.seats} ${guest.seats === 1 ? 'lugar' : 'lugares'} en ${guest.tableNumber} (${guest.tableName}) para celebrar la boda de ${weddingConfig.couple.fullNames}.`}
+  description={`${guest.familyName}, hemos reservado ${guest.tickets} ${guest.tickets === 1 ? 'boleto de entrada' : 'boletos de entrada'} para celebrar la boda de ${weddingConfig.couple.fullNames}.`}
   lockScrollInitially={true}
 >
   <WeddingExperience guest={guest} />

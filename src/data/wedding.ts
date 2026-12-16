@@ -2,7 +2,7 @@ export interface TimelineEvent {
   time: string;
   title: string;
   subtitle: string;
-  icon: 'rings' | 'cocktail' | 'arch' | 'dinner' | 'dance';
+  icon: 'welcome' | 'rings' | 'arch' | 'dinner' | 'waltz' | 'cocktail';
 }
 
 export interface GalleryPhoto {
@@ -29,14 +29,14 @@ export const weddingConfig = {
     },
   },
   date: {
-    // ISO date string for the live countdown (31 de Enero de 2027)
-    iso: '2027-01-31T16:30:00-06:00',
+    // ISO date string for the live countdown (31 de Enero de 2027 · 5:30 PM)
+    iso: '2027-01-31T17:30:00-06:00',
     day: '31',
     month: 'Enero',
     year: '2027',
     weekday: 'Domingo',
     displayFull: '31 de Enero de 2027',
-    timeLabel: '4:30 PM',
+    timeLabel: '5:30 PM',
   },
   venue: {
     name: 'Terraza Jardín Veranda',
@@ -98,34 +98,40 @@ export const weddingConfig = {
   },
   timeline: [
     {
-      time: '4:30 pm',
-      title: 'Ceremonia Religiosa',
-      subtitle: 'Capilla de Piedra · Bendición de nuestra unión',
+      time: '5:30 PM',
+      title: 'Bienvenida',
+      subtitle: 'Recepción de invitados en Terraza Jardín Veranda',
+      icon: 'welcome',
+    },
+    {
+      time: '6:00 PM',
+      title: 'Inicia Ceremonia al Civil',
+      subtitle: 'El momento más esperado: unimos nuestras vidas',
       icon: 'rings',
     },
     {
-      time: '6:00 pm',
-      title: 'Cóctel de Bienvenida',
-      subtitle: 'Terraza de los Olivos · Música en vivo y aperitivos',
-      icon: 'cocktail',
-    },
-    {
-      time: '7:00 pm',
+      time: '7:00 PM',
       title: 'Entrada de los Novios',
-      subtitle: 'Jardín Central · Recibimiento y brindis de honor',
+      subtitle: 'Recibimiento oficial de Alejandra & Axel',
       icon: 'arch',
     },
     {
-      time: '8:00 pm',
-      title: 'Cena & Celebración',
-      subtitle: 'Menú de tres tiempos bajo las luces del jardín',
+      time: '7:15 PM',
+      title: 'Banquete',
+      subtitle: 'Cena especial para compartir en familia',
       icon: 'dinner',
     },
     {
-      time: '9:30 pm',
-      title: 'Primer Baile & Fiesta',
-      subtitle: 'Que comience la música y celebremos hasta el amanecer',
-      icon: 'dance',
+      time: '8:15 PM',
+      title: 'Vals Novios',
+      subtitle: 'Nuestro primer baile como esposos',
+      icon: 'waltz',
+    },
+    {
+      time: '8:40 PM',
+      title: 'Brindis y fiesta',
+      subtitle: '¡Levantemos las copas y celebremos toda la noche!',
+      icon: 'cocktail',
     },
   ] as TimelineEvent[],
   gallery: [

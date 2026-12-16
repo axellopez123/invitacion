@@ -4,42 +4,42 @@ import { weddingConfig } from '../data/wedding';
 import Layout from '../layouts/Layout.astro';
 
 const families = getAllGuests();
-const totalSeats = families.reduce((acc, f) => acc + f.seats, 0);
+const totalTickets = families.reduce((acc, f) => acc + f.tickets, 0);
 ---
 
 <Layout
   title={`Enlaces Únicos por Familia — ${weddingConfig.couple.fullNames}`}
-  description="Directorio de enlaces personalizados para cada familia invitada a la boda de Alejandra y Axel."
+  description="Directorio de enlaces personalizados con boletos de entrada para cada familia invitada a la boda de Alejandra y Axel."
 >
   <main class="mx-auto min-h-[100svh] max-w-3xl px-5 py-12">
     <div class="rounded-[28px] border border-[#dec494]/75 bg-[#fbf8f3]/95 p-6 sm:p-8 shadow-[0_24px_60px_-28px_rgba(120,90,48,0.28)]">
       <div class="text-center">
         <a
           href="/"
-          class="inline-flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-[0.22em] text-[#967642] hover:text-[#6d4f20]"
+          class="inline-flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-[0.2em] text-[#967642] hover:text-[#6d4f20]"
         >
           ← Volver a la invitación principal
         </a>
 
-        <h1 class="mt-3 font-script text-[48px] leading-tight text-gold-foil">
+        <h1 class="mt-3 font-script text-[52px] leading-tight text-gold-foil">
           Enlaces por Familia
         </h1>
-        <p class="mt-1 font-serif italic text-[17px] text-[#755f4a]">
-          Comparte el link único de cada familia para mostrar su mesa y lugares reservados
+        <p class="mt-1 font-serif italic text-[19px] text-[#755f4a]">
+          Comparte el link único de cada familia con sus boletos de entrada y confirmación
         </p>
 
         <!-- Summary KPIs -->
         <div class="mt-6 grid grid-cols-2 gap-3 max-w-[340px] mx-auto">
           <div class="rounded-2xl border border-[#e3cea4] bg-[#fffdf9] py-3 px-4">
-            <p class="font-sans text-[9.5px] uppercase tracking-[0.2em] text-[#9c7d4b]">Familias</p>
-            <p class="mt-0.5 font-serif text-[28px] font-semibold text-gold-foil leading-none">
+            <p class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#9c7d4b]">Familias</p>
+            <p class="mt-0.5 font-serif text-[32px] font-semibold text-gold-foil leading-none">
               {families.length}
             </p>
           </div>
           <div class="rounded-2xl border border-[#e3cea4] bg-[#fffdf9] py-3 px-4">
-            <p class="font-sans text-[9.5px] uppercase tracking-[0.2em] text-[#9c7d4b]">Lugares Totales</p>
-            <p class="mt-0.5 font-serif text-[28px] font-semibold text-gold-foil leading-none">
-              {totalSeats}
+            <p class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#9c7d4b]">Boletos Totales</p>
+            <p class="mt-0.5 font-serif text-[32px] font-semibold text-gold-foil leading-none">
+              {totalTickets}
             </p>
           </div>
         </div>
@@ -49,8 +49,8 @@ const totalSeats = families.reduce((acc, f) => acc + f.seats, 0);
           <input
             id="family-search"
             type="search"
-            placeholder="Buscar familia o mesa (ej. Pérez, Mesa 04)..."
-            class="w-full rounded-full border border-[#d9be8d] bg-[#fffdf9] px-5 py-2.5 font-serif text-[16px] text-[#47372a] placeholder:text-[#ad9981] focus:border-[#b68c44] focus:outline-none"
+            placeholder="Buscar familia (ej. Pérez, García)..."
+            class="w-full rounded-full border border-[#d9be8d] bg-[#fffdf9] px-5 py-2.5 font-serif text-[18px] text-[#47372a] placeholder:text-[#ad9981] focus:border-[#b68c44] focus:outline-none"
           />
         </div>
       </div>
@@ -62,27 +62,24 @@ const totalSeats = families.reduce((acc, f) => acc + f.seats, 0);
           return (
             <article
               class="family-row rounded-2xl border border-[#e4cfa7]/80 bg-[#fffdf9] p-4 sm:p-5 transition hover:border-[#c9a35d]"
-              data-search={`${family.familyName} ${family.tableNumber} ${family.tableName} ${family.slug}`.toLowerCase()}
+              data-search={`${family.familyName} ${family.slug} ${family.members.join(' ')}`.toLowerCase()}
             >
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="font-serif text-[22px] font-semibold text-[#47372a] leading-tight">
+                    <h2 class="font-serif text-[25px] font-semibold text-[#47372a] leading-tight">
                       {family.familyName}
                     </h2>
-                    <span class="rounded-full border border-[#dec38e] bg-[#fbf5e8] px-2.5 py-0.5 font-sans text-[9.5px] uppercase tracking-[0.16em] text-[#8d6b34]">
-                      {family.tableNumber} · {family.tableName}
-                    </span>
-                    <span class="rounded-full bg-[#f4ead7] px-2.5 py-0.5 font-sans text-[9.5px] uppercase tracking-[0.16em] text-[#7a5d2e]">
-                      {family.seats} {family.seats === 1 ? 'lugar' : 'lugares'}
+                    <span class="rounded-full border border-[#dec38e] bg-[#fbf5e8] px-3 py-0.5 font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#8d6b34]">
+                      ✦ {family.tickets} {family.tickets === 1 ? 'boleto' : 'boletos'}
                     </span>
                   </div>
 
-                  <p class="mt-1.5 font-serif text-[14.5px] text-[#7a644e]">
+                  <p class="mt-1.5 font-serif text-[17px] text-[#7a644e]">
                     {family.members.join(' · ')}
                   </p>
 
-                  <p class="mt-1.5 font-mono text-[12px] text-[#9b7c4a] break-all">
+                  <p class="mt-1.5 font-mono text-[12.5px] text-[#9b7c4a] break-all">
                     <span class="origin-placeholder">{weddingConfig.siteUrl}</span>{path}
                   </p>
                 </div>
@@ -90,24 +87,23 @@ const totalSeats = families.reduce((acc, f) => acc + f.seats, 0);
                 <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                   <a
                     href={path}
-                    class="btn-gold-outline rounded-full px-3.5 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em]"
+                    class="btn-gold-outline rounded-full px-3.5 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
                   >
-                    Ver Pase
+                    Ver Boletos
                   </a>
                   <button
                     type="button"
-                    class="copy-link-btn btn-gold cursor-pointer rounded-full px-3.5 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em]"
+                    class="copy-link-btn btn-gold cursor-pointer rounded-full px-3.5 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
                     data-path={path}
                   >
                     Copiar Link
                   </button>
                   <button
                     type="button"
-                    class="share-wa-btn cursor-pointer rounded-full border border-[#c6a05b]/60 bg-[#fbf5e8] px-3.5 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#7c5d2c] hover:bg-[#f2e4c7]"
+                    class="share-wa-btn cursor-pointer rounded-full border border-[#c6a05b]/60 bg-[#fbf5e8] px-3.5 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#7c5d2c] hover:bg-[#f2e4c7]"
                     data-path={path}
                     data-family={family.familyName}
-                    data-seats={String(family.seats)}
-                    data-table={`${family.tableNumber} (${family.tableName})`}
+                    data-tickets={String(family.tickets)}
                   >
                     WhatsApp
                   </button>
@@ -118,9 +114,9 @@ const totalSeats = families.reduce((acc, f) => acc + f.seats, 0);
         })}
       </div>
 
-      <p class="mt-8 text-center font-serif italic text-[14.5px] text-[#8a725a]">
-        Para agregar o editar familias, mesas y lugares, actualiza el archivo{' '}
-        <code class="font-mono text-[12px] not-italic text-[#7c5d2c]">src/data/guests.ts</code>.
+      <p class="mt-8 text-center font-serif italic text-[16.5px] text-[#8a725a]">
+        Para agregar o editar familias y boletos de entrada, actualiza el archivo{' '}
+        <code class="font-mono text-[13px] not-italic text-[#7c5d2c]">src/data/guests.ts</code>.
       </p>
     </div>
   </main>
@@ -163,10 +159,10 @@ const totalSeats = families.reduce((acc, f) => acc + f.seats, 0);
       btn.addEventListener('click', () => {
         const path = btn.dataset.path || '';
         const family = btn.dataset.family || '';
-        const seats = btn.dataset.seats || '';
-        const table = btn.dataset.table || '';
+        const tickets = btn.dataset.tickets || '';
         const fullUrl = `${origin}${path}`;
-        const msg = `💍✨ ¡Hola ${family}! Con todo nuestro cariño les compartimos su invitación personalizada para nuestra boda (Alejandra & Axel).\n\nHemos reservado ${seats} lugares para ustedes en ${table}.\n\nÁbranla aquí: ${fullUrl}`;
+        const label = Number(tickets) === 1 ? '1 boleto de entrada' : `${tickets} boletos de entrada`;
+        const msg = `💍✨ ¡Hola ${family}! Con todo nuestro cariño les compartimos su invitación personalizada para nuestra boda (Alejandra & Axel).\n\nHemos reservado ${label} para ustedes. Por favor confirmen su asistencia aquí:\n${fullUrl}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       });
     });

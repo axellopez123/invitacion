@@ -1,35 +1,26 @@
 export interface GuestFamily {
-  /** Unique URL slug -> /invitado/[slug] (e.g. "familia-perez") */
+  /** Enlace único -> /invitado/[slug] (ej. "familia-perez") */
   slug: string;
-  /** Display name shown on the envelope and personalized pass */
+  /** Nombre de la familia o invitado mostrado en el sobre y pase */
   familyName: string;
-  /** Assigned reception table number */
-  tableNumber: string;
-  /** Optional romantic table name */
-  tableName: string;
-  /** Reception zone */
-  zone: string;
-  /** Total seats reserved for this family */
-  seats: number;
-  /** Individual invited members */
+  /** Cantidad total de boletos de entrada asignados */
+  tickets: number;
+  /** Integrantes incluidos en los boletos */
   members: string[];
-  /** Custom warm message for this family */
+  /** Mensaje cálido personalizado opcional */
   personalMessage?: string;
 }
 
 /**
  * Lista de familias invitadas.
- * Cada entrada genera automáticamente una página única estática en:
+ * Cada entrada genera automáticamente un enlace único en:
  * /invitado/<slug>  (por ejemplo: /invitado/familia-perez)
  */
 export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-perez',
     familyName: 'Familia Pérez',
-    tableNumber: 'Mesa 04',
-    tableName: 'Jardín de Olivos',
-    zone: 'Terraza Principal',
-    seats: 4,
+    tickets: 4,
     members: [
       'Sr. Carlos Pérez',
       'Sra. María Elena de Pérez',
@@ -42,10 +33,7 @@ export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-garcia',
     familyName: 'Familia García',
-    tableNumber: 'Mesa 02',
-    tableName: 'Fuente de los Arcos',
-    zone: 'Jardín Central',
-    seats: 3,
+    tickets: 3,
     members: ['Sr. Miguel García', 'Sra. Carmen López', 'Valeria García'],
     personalMessage:
       'Su cariño ha sido parte fundamental de nuestra historia. ¡Los esperamos para brindar juntos!',
@@ -53,10 +41,7 @@ export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-lopez',
     familyName: 'Familia López',
-    tableNumber: 'Mesa 07',
-    tableName: 'Paseo de las Rosas',
-    zone: 'Jardín Central',
-    seats: 5,
+    tickets: 5,
     members: [
       'Sr. Eduardo López',
       'Sra. Gabriela Morales',
@@ -70,10 +55,7 @@ export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-hernandez',
     familyName: 'Familia Hernández',
-    tableNumber: 'Mesa 05',
-    tableName: 'Claustro Dorado',
-    zone: 'Terraza Principal',
-    seats: 2,
+    tickets: 2,
     members: ['Sr. Javier Hernández', 'Sra. Andrea Silva'],
     personalMessage:
       'Queremos que sean testigos de nuestro gran sí y bailar juntos hasta el amanecer.',
@@ -81,10 +63,7 @@ export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-martinez',
     familyName: 'Familia Martínez',
-    tableNumber: 'Mesa 01',
-    tableName: 'Mesa de Honor',
-    zone: 'Jardín Central',
-    seats: 4,
+    tickets: 4,
     members: [
       'Sr. Alejandro Martínez',
       'Sra. Rosa María Vega',
@@ -97,10 +76,7 @@ export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-rodriguez',
     familyName: 'Familia Rodríguez',
-    tableNumber: 'Mesa 06',
-    tableName: 'Mirador del Atardecer',
-    zone: 'Terraza Principal',
-    seats: 3,
+    tickets: 3,
     members: [
       'Sr. Daniel Rodríguez',
       'Sra. Paola Castro',
@@ -112,10 +88,7 @@ export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-ramirez',
     familyName: 'Familia Ramírez',
-    tableNumber: 'Mesa 08',
-    tableName: 'Pérgola de Jazmines',
-    zone: 'Jardín Norte',
-    seats: 2,
+    tickets: 2,
     members: ['Luis Ramírez', 'Fernanda Torres'],
     personalMessage:
       '¡Prepárense para celebrar, brindar y crear recuerdos eternos con nosotros!',
@@ -123,10 +96,7 @@ export const guestFamilies: GuestFamily[] = [
   {
     slug: 'familia-sanchez',
     familyName: 'Familia Sánchez',
-    tableNumber: 'Mesa 03',
-    tableName: 'Atrio de Velas',
-    zone: 'Jardín Central',
-    seats: 4,
+    tickets: 4,
     members: [
       'Sr. Arturo Sánchez',
       'Sra. Claudia Mendoza',
@@ -134,7 +104,7 @@ export const guestFamilies: GuestFamily[] = [
       'Santiago Sánchez',
     ],
     personalMessage:
-      'Con todo nuestro amor, hemos reservado estos lugares especiales para celebrar junto a ustedes.',
+      'Con todo nuestro amor, hemos reservado sus boletos especiales para celebrar junto a ustedes.',
   },
 ];
 
