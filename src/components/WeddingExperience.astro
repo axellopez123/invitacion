@@ -3,6 +3,7 @@ import type { GuestFamily } from '../data/guests';
 import DateCountdownSection from './DateCountdownSection.astro';
 import DressCodeFooterSection from './DressCodeFooterSection.astro';
 import EnvelopeIntro from './EnvelopeIntro.astro';
+import GiftRegistrySection from './GiftRegistrySection.astro';
 import GoldenDustCanvas from './GoldenDustCanvas.astro';
 import HeroSection from './HeroSection.astro';
 import InvitationCardSection from './InvitationCardSection.astro';
@@ -30,6 +31,7 @@ const { guest } = Astro.props;
   <PhotoGallerySection />
   <LocationMapSection />
   <PlaylistSection guest={guest} />
+  <GiftRegistrySection />
   <DressCodeFooterSection />
 </main>
 

@@ -1,7 +1,7 @@
 ---
 import { weddingConfig } from '../data/wedding';
 
-const { dressCode, couple, date } = weddingConfig;
+const { dressCode, adultsOnly, couple, date } = weddingConfig;
 ---
 
 <section id="vestimenta" class="relative pt-14 pb-20 px-6 text-center overflow-hidden">
@@ -67,6 +67,30 @@ const { dressCode, couple, date } = weddingConfig;
     <p class="mt-6 font-serif italic text-[17.5px] text-[#8f7559] max-w-[330px] mx-auto">
       {dressCode.note}
     </p>
+
+    {adultsOnly.enabled && (
+      <div
+        id="no-ninos"
+        class="reveal-up relative mt-9 rounded-[22px] border border-[#dec391]/80 bg-gradient-to-b from-[#fffdf9]/95 to-[#f8f1e4]/95 px-6 py-6 shadow-[0_16px_38px_-24px_rgba(128,96,46,0.28)]"
+      >
+        <div
+          class="pointer-events-none absolute inset-2 rounded-[16px] border border-[#e6d1a8]/55"
+          aria-hidden="true"
+        >
+        </div>
+        <div class="relative z-10">
+          <p class="font-sans text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#9b7c4a]">
+            ✦ {adultsOnly.badge} ✦
+          </p>
+          <h3 class="mt-1 font-script text-[36px] sm:text-[40px] leading-tight text-gold-foil text-balance">
+            {adultsOnly.title}
+          </h3>
+          <p class="mt-2 font-serif text-[18px] leading-relaxed text-[#675544] max-w-[315px] mx-auto">
+            {adultsOnly.message}
+          </p>
+        </div>
+      </div>
+    )}
   </div>
 
   <!-- Ornate Footer Signature -->

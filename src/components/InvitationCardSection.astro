@@ -134,6 +134,11 @@ const allGuests = getAllGuests();
           <p class="font-serif italic text-[16.5px] text-[#7c6651]">
             Favor de presentar este pase digital en la entrada del salón
           </p>
+          {weddingConfig.adultsOnly.enabled && (
+            <p class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#e2caa0]/80 bg-[#fbf5e8] px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#8d6b34]">
+              ✦ {weddingConfig.adultsOnly.shortNote} ✦
+            </p>
+          )}
         </div>
 
         <!-- Family Members Invited -->
@@ -154,7 +159,10 @@ const allGuests = getAllGuests();
         <!-- Interactive RSVP Confirmation Form -->
         <div class="mt-6 border-t border-[#e3d1b0]/70 pt-5">
           <p class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#8d6f40]">
-            Confirmar Asistencia · Antes del {weddingConfig.rsvp.deadline}
+            Confirmar Asistencia
+          </p>
+          <p class="mt-1 font-serif italic text-[16.5px] text-[#7c6449]">
+            Favor de confirmar antes del <strong class="font-semibold not-italic text-[#5c4529]">{weddingConfig.rsvp.deadline}</strong> (fecha límite)
           </p>
 
           <form id="rsvp-form" class="mt-4 space-y-3.5 text-left">
@@ -237,12 +245,15 @@ const allGuests = getAllGuests();
       <p class="mt-1.5 font-serif italic text-[18px] text-[#78634e]">
         Cada familia cuenta con un enlace único con sus boletos de entrada y confirmación de asistencia.
       </p>
+      <p class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#e2caa0]/80 bg-[#fbf5e8] px-3.5 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.15em] text-[#8d6b34]">
+        ✦ Favor de confirmar antes del {weddingConfig.rsvp.deadline} ✦
+      </p>
 
-      <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+      <div class="mt-5 flex flex-col gap-3">
         <select
           id="family-jump-select"
           aria-label="Seleccionar familia invitada"
-          class="flex-1 rounded-full border border-[#d8be8f] bg-[#fffdf9] px-4 py-2.5 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+          class="w-full min-w-0 rounded-full border border-[#d8be8f] bg-[#fffdf9] px-4 py-3 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
         >
           <option value="">Elige una familia para ver sus boletos...</option>
           {allGuests.map((f) => (
@@ -254,7 +265,7 @@ const allGuests = getAllGuests();
         <button
           id="family-jump-btn"
           type="button"
-          class="btn-gold cursor-pointer rounded-full px-5 py-2.5 font-sans text-[11.5px] font-medium uppercase tracking-[0.18em]"
+          class="btn-gold w-full cursor-pointer rounded-full px-5 py-3 font-sans text-[11.5px] font-medium uppercase tracking-[0.2em]"
         >
           Ver Boletos
         </button>

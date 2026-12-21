@@ -13,6 +13,14 @@ export interface GalleryPhoto {
   parallaxSpeed: number;
 }
 
+export interface GiftStore {
+  name: string;
+  eventNumber?: string;
+  description: string;
+  url: string;
+  buttonLabel: string;
+}
+
 export const weddingConfig = {
   couple: {
     bride: 'Alejandra',
@@ -67,7 +75,8 @@ export const weddingConfig = {
   rsvp: {
     // Replace with your real WhatsApp number (country code + number, no + or spaces)
     whatsappNumber: '5215512345678',
-    deadline: '10 de Enero de 2027',
+    deadline: '3 de Enero de 2027',
+    deadlineIso: '2027-01-03T23:59:59-06:00',
   },
   music: {
     // Coloca tu archivo MP3 en public/audio/nuestra-cancion.mp3 para reproducir "su canción"
@@ -164,6 +173,34 @@ export const weddingConfig = {
       parallaxSpeed: 24,
     },
   ] as GalleryPhoto[],
+  gifts: {
+    intro:
+      'Su presencia es nuestro mejor regalo, pero si desean acompañarnos con un detalle para nuestro nuevo hogar, les compartimos algunas opciones con mucho cariño.',
+    stores: [
+      {
+        name: 'Liverpool',
+        eventNumber: '60100664',
+        description: 'Mesa de regalos en tienda física o en línea.',
+        url: 'https://mesaderegalos.liverpool.com.mx/milistaderegalos/60100664',
+        buttonLabel: 'Ver Mesa en Liverpool',
+      },
+      {
+        name: 'Amazon',
+        description: 'Lista de deseos con envío directo a nuestro hogar.',
+        url: 'https://www.amazon.com.mx/wedding/guest-view/1L7SC7GKYUUEG',
+        buttonLabel: 'Ver Lista en Amazon',
+      },
+    ] as GiftStore[],
+    envelopeShower: {
+      enabled: true,
+      title: 'Lluvia de Sobres & Transferencia',
+      description:
+        'Contaremos con un buzón de sobres en la recepción, o si lo prefieren, pueden realizar transferencia:',
+      bank: 'BBVA',
+      holder: 'Alejandra Hernández / Axel López',
+      clabe: '0123 2001 5848 9762 53',
+    },
+  },
   dressCode: {
     style: 'Etiqueta Formal / Jardín Elegante',
     description:
@@ -177,6 +214,14 @@ export const weddingConfig = {
       { name: 'Lavanda Suave', hex: '#CFC7D8' },
       { name: 'Dorado Viejo', hex: '#C6A66B' },
     ],
+  },
+  adultsOnly: {
+    enabled: true,
+    badge: 'Aviso Importante',
+    title: 'Evento Exclusivo para Adultos',
+    message:
+      'Aunque adoramos a sus pequeños, hemos decidido celebrar esta velada únicamente con adultos para que todos puedan disfrutar al máximo. Agradecemos de todo corazón su comprensión.',
+    shortNote: 'Evento exclusivo para adultos',
   },
   // Base domain used for the shareable links helper page (/enlaces)
   siteUrl: 'https://tuboda.com',

@@ -1,0 +1,140 @@
+---
+import { weddingConfig } from '../data/wedding';
+
+const { gifts } = weddingConfig;
+---
+
+<section id="mesa-de-regalos" class="relative py-16 px-5 text-center overflow-hidden">
+  <div class="reveal-up mx-auto max-w-[424px]">
+    <p class="font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#9b7c4a]">
+      ✦ Nuestro Nuevo Hogar ✦
+    </p>
+    <h2 class="mt-1 font-script text-[52px] sm:text-[56px] leading-tight text-gold-foil">
+      Mesa de Regalos
+    </h2>
+
+    <!-- Minimalist Gift Icon Emblem -->
+    <div class="my-4 flex justify-center">
+      <svg
+        viewBox="0 0 64 64"
+        class="h-12 w-12 opacity-90"
+        fill="none"
+        stroke="#b89048"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="12" y="26" width="40" height="8" rx="2" fill="#fbf4e4" />
+        <path d="M16 34 v18 a2 2 0 0 0 2 2 h28 a2 2 0 0 0 2 -2 v-18" fill="#fffdf9" />
+        <line x1="32" y1="26" x2="32" y2="54" />
+        <path d="M32 26 C26 26, 20 22, 20 17 C20 14, 23 12, 26 14 C29 16, 31 21, 32 26 Z" fill="#f5e6c8" />
+        <path d="M32 26 C38 26, 44 22, 44 17 C44 14, 41 12, 38 14 C35 16, 33 21, 32 26 Z" fill="#f5e6c8" />
+      </svg>
+    </div>
+
+    <p class="font-serif italic text-[18.5px] text-[#74604c] leading-relaxed max-w-[355px] mx-auto">
+      {gifts.intro}
+    </p>
+
+    <!-- Store Registry Cards -->
+    <div class="mt-7 space-y-4">
+      {gifts.stores.map((store) => (
+        <div class="relative rounded-[22px] border border-[#d8bc86]/80 bg-gradient-to-b from-[#fffdf9] to-[#f7efe2] p-5 sm:p-6 shadow-[0_18px_40px_-24px_rgba(128,96,46,0.28)]">
+          <div class="pointer-events-none absolute inset-2 rounded-[16px] border border-[#e4cfa6]/55"></div>
+
+          <div class="relative z-10 flex flex-col items-center">
+            <h3 class="font-serif text-[28px] font-medium text-[#47372a] leading-tight">
+              {store.name}
+            </h3>
+            <p class="mt-1 font-serif text-[17px] text-[#7c6651] leading-snug">
+              {store.description}
+            </p>
+
+            {store.eventNumber && (
+              <div class="mt-3.5 inline-flex items-center gap-2 rounded-full border border-[#dec38e] bg-[#fbf5e8] px-4 py-1.5">
+                <span class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#8d6b34]">
+                  Evento #{store.eventNumber}
+                </span>
+                <button
+                  type="button"
+                  class="copy-gift-btn cursor-pointer rounded-full bg-[#e8d2a4] px-2.5 py-0.5 font-sans text-[9.5px] font-medium uppercase tracking-[0.14em] text-[#6a4c1d] hover:bg-[#dfc286] transition"
+                  data-copy={store.eventNumber}
+                >
+                  Copiar
+                </button>
+              </div>
+            )}
+
+            <a
+              href={store.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-gold mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 px-5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
+            >
+              {store.buttonLabel} ↗
+            </a>
+          </div>
+        </div>
+      ))}
+
+      <!-- Lluvia de Sobres / Bank Transfer Card -->
+      {gifts.envelopeShower.enabled && (
+        <div class="relative rounded-[22px] border border-[#d8bc86]/80 bg-gradient-to-b from-[#fffdf9] to-[#f7efe2] p-5 sm:p-6 shadow-[0_18px_40px_-24px_rgba(128,96,46,0.28)]">
+          <div class="pointer-events-none absolute inset-2 rounded-[16px] border border-[#e4cfa6]/55"></div>
+
+          <div class="relative z-10 flex flex-col items-center">
+            <p class="font-sans text-[10.5px] uppercase tracking-[0.22em] text-[#967642]">
+              ✦ Otra Opción ✦
+            </p>
+            <h3 class="mt-1.5 font-serif text-[25px] font-medium text-[#47372a] leading-tight">
+              {gifts.envelopeShower.title}
+            </h3>
+            <p class="mt-1.5 font-serif text-[17px] text-[#7c6651] leading-relaxed">
+              {gifts.envelopeShower.description}
+            </p>
+
+            <div class="mt-4 w-full rounded-2xl border border-[#e5d4b4]/85 bg-[#fffdf9] px-4 py-3.5 text-center space-y-1">
+              <p class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#9b7c4a]">
+                Banco {gifts.envelopeShower.bank}
+              </p>
+              <p class="font-serif text-[17.5px] font-medium text-[#4a392b]">
+                {gifts.envelopeShower.holder}
+              </p>
+              <p class="font-mono text-[14px] tracking-wider text-[#7c5d2c] pt-0.5">
+                {gifts.envelopeShower.clabe}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="copy-gift-btn btn-gold-outline mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 px-5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
+              data-copy={gifts.envelopeShower.clabe.replace(/\s+/g, '')}
+            >
+              Copiar CLABE Interbancaria
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-gift-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copy || '';
+      if (!value) return;
+      const original = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        btn.textContent = '¡Copiado! ✓';
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1800);
+      } catch {
+        window.prompt('Copia este dato:', value);
+      }
+    });
+  });
+</script>
