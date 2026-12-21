@@ -1,10 +1,16 @@
-export const DEFAULT_API_ORIGIN =
-  (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'http://localhost:8000';
+export const ENV_API_ORIGIN =
+  (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '') || '';
 
 const API_ORIGIN_STORAGE_KEY = 'boda_aa_api_origin';
 const TOKEN_STORAGE_KEY = 'boda_aa_admin_token';
 
+/**
+ * Resolves the backend API origin:
+ * 1. Explicit override saved in localStorage (optional from /admin)
+ * 2. PUBLIC_API_URL build-time env var
+ * 3. In local Astro dev (localhost:4321), points to http://localhost:8000
+ * 4. In production (e.g. https://aleyaxel.life), uses same-origin '' so Nginx proxies /api/v1 -> invitacion-back:8004
+ */
 export function getApiOrigin(): string {
   if (typeof window !== 'undefined') {
     try {
@@ -15,14 +21,25 @@ export function getApiOrigin(): string {
     } catch {
       // ignore private browsing errors
     }
+
+    if (ENV_API_ORIGIN) {
+      return ENV_API_ORIGIN;
+    }
+
+    const host = window.location.hostname;
+    const port = window.location.port;
+    if ((host === 'localhost' || host === '127.0.0.1') && port === '4321') {
+      return 'http://localhost:8000';
+    }
+    return '';
   }
-  return DEFAULT_API_ORIGIN;
+  return ENV_API_ORIGIN;
 }
 
 export function setApiOrigin(origin: string): void {
   const clean = origin.trim().replace(/\/+$/, '');
   try {
-    if (!clean || clean === DEFAULT_API_ORIGIN) {
+    if (!clean || clean === ENV_API_ORIGIN) {
       localStorage.removeItem(API_ORIGIN_STORAGE_KEY);
     } else {
       localStorage.setItem(API_ORIGIN_STORAGE_KEY, clean);
@@ -34,7 +51,8 @@ export function setApiOrigin(origin: string): void {
 
 export function getApiUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
-  return `${getApiOrigin()}/api/v1${normalized}`;
+  const origin = getApiOrigin();
+  return `${origin}/api/v1${normalized}`;
 }
 
 export function resolveMediaUrl(src?: string | null): string {
@@ -43,7 +61,8 @@ export function resolveMediaUrl(src?: string | null): string {
     return src;
   }
   if (src.startsWith('/api/')) {
-    return `${getApiOrigin()}${src}`;
+    const origin = getApiOrigin();
+    return origin ? `${origin}${src}` : src;
   }
   return src;
 }

@@ -224,5 +224,5 @@ export const weddingConfig = {
     shortNote: 'Evento exclusivo para adultos',
   },
   // Base domain used for the shareable links helper page (/enlaces)
-  siteUrl: 'https://tuboda.com',
+  siteUrl: 'https://aleyaxel.life',
 };
