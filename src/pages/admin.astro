@@ -1,0 +1,1011 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { weddingConfig } from '../data/wedding';
+---
+
+<Layout
+  title={`Panel de Administración — Boda de ${weddingConfig.couple.fullNames}`}
+  description="Panel exclusivo para administradores: gestión de invitados por familia, respuestas RSVP, canción de fondo, playlist y contenido completo de la invitación."
+>
+  <div class="min-h-[100svh] px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Global Toast Notification -->
+    <div
+      id="admin-toast"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300"
+    >
+      <div
+        id="admin-toast-inner"
+        class="rounded-full border border-[#d6b77d] bg-[#3f3023]/95 px-5 py-2.5 font-sans text-[12px] tracking-wide text-[#fff8e7] shadow-xl backdrop-blur-md"
+      >
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- AUTH GATE: ONLY ADMINISTRATORS CAN ENTER                            -->
+    <!-- =================================================================== -->
+    <section id="auth-screen" class="mx-auto flex min-h-[85svh] max-w-md flex-col justify-center">
+      <div class="relative rounded-[28px] border border-[#dec391]/85 bg-[#fffdf9]/96 p-7 sm:p-9 shadow-[0_24px_60px_-28px_rgba(120,90,48,0.34)]">
+        <div class="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#e6d1a8]/55"></div>
+
+        <div class="relative z-10 text-center">
+          <a
+            href="/"
+            class="inline-flex items-center gap-1.5 font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#967642] hover:text-[#6d4f20]"
+          >
+            ← Volver a la invitación
+          </a>
+
+          <p class="mt-4 font-sans text-[10.5px] uppercase tracking-[0.26em] text-[#9b7c4a]">
+            ✦ Acceso Exclusivo ✦
+          </p>
+          <h1 class="mt-1 font-script text-[48px] leading-tight text-gold-foil">
+            Panel de Novios
+          </h1>
+          <p class="mt-1 font-serif italic text-[17.5px] text-[#755f4a]">
+            Administra invitados, confirmaciones, canción y todo el contenido de tu invitación
+          </p>
+
+          <!-- Mode Switcher: Login vs First-Time Bootstrap -->
+          <div class="mt-5 grid grid-cols-2 gap-1.5 rounded-full border border-[#e5d3b1] bg-[#f8f2e7] p-1">
+            <button
+              id="auth-tab-login"
+              type="button"
+              class="cursor-pointer rounded-full py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em] bg-gradient-to-r from-[#c9a35c] to-[#b58c44] text-[#fffdf9]"
+            >
+              Iniciar Sesión
+            </button>
+            <button
+              id="auth-tab-register"
+              type="button"
+              class="cursor-pointer rounded-full py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#8a6a35] hover:bg-[#efe4cf]/70"
+            >
+              Primer Admin
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="admin-login-form" class="mt-5 space-y-3.5 text-left">
+            <div>
+              <label for="login-email" class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                Correo electrónico
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                autocomplete="username"
+                placeholder="novios@invitacion.com"
+                class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="login-password" class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                Contraseña
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+
+            <button
+              id="login-submit-btn"
+              type="submit"
+              class="btn-gold w-full cursor-pointer rounded-full py-3 font-sans text-[11.5px] font-medium uppercase tracking-[0.2em]"
+            >
+              Entrar al Panel
+            </button>
+          </form>
+
+          <!-- First Admin Bootstrap Form -->
+          <form id="admin-register-form" class="hidden mt-5 space-y-3.5 text-left">
+            <p class="rounded-xl border border-[#e5d4b4] bg-[#fbf5e8] px-3.5 py-2 font-serif text-[15.5px] text-[#6d5434]">
+              Solo disponible si aún no existe ningún administrador en la base de datos.
+            </p>
+            <div>
+              <label for="reg-name" class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                Nombre completo
+              </label>
+              <input
+                id="reg-name"
+                type="text"
+                required
+                placeholder="Alejandra & Axel"
+                class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="reg-email" class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                Correo electrónico
+              </label>
+              <input
+                id="reg-email"
+                type="email"
+                required
+                placeholder="novios@invitacion.com"
+                class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="reg-password" class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                Contraseña (mínimo 6 caracteres)
+              </label>
+              <input
+                id="reg-password"
+                type="password"
+                required
+                minlength="6"
+                placeholder="••••••••"
+                class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2.5 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+              />
+            </div>
+            <button
+              id="reg-submit-btn"
+              type="submit"
+              class="btn-gold w-full cursor-pointer rounded-full py-3 font-sans text-[11.5px] font-medium uppercase tracking-[0.2em]"
+            >
+              Crear Primer Administrador
+            </button>
+          </form>
+
+          <p id="auth-error" class="hidden mt-3 font-serif text-[15.5px] text-[#a23e33]"></p>
+
+          <!-- Collapsible Backend Server URL setting -->
+          <details class="mt-6 border-t border-[#ead9bc] pt-4 text-left">
+            <summary class="cursor-pointer font-sans text-[10px] uppercase tracking-[0.18em] text-[#9b7c4a]">
+              Configurar URL del servidor API
+            </summary>
+            <div class="mt-2.5 flex gap-2">
+              <input
+                id="api-origin-input"
+                type="url"
+                placeholder="http://localhost:8000"
+                class="flex-1 rounded-xl border border-[#dec391] bg-[#fffdf9] px-3 py-1.5 font-mono text-[12.5px] text-[#47372a]"
+              />
+              <button
+                id="save-api-origin-btn"
+                type="button"
+                class="btn-gold-outline cursor-pointer rounded-xl px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.14em]"
+              >
+                Guardar
+              </button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- AUTHENTICATED ADMIN DASHBOARD SHELL                                 -->
+    <!-- =================================================================== -->
+    <div id="admin-shell" class="hidden mx-auto max-w-6xl space-y-6">
+      <!-- Top Header -->
+      <header class="rounded-[24px] border border-[#dec391]/80 bg-[#fffdf9]/95 p-4 sm:p-6 shadow-[0_18px_42px_-26px_rgba(120,90,48,0.28)]">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-sans text-[10px] uppercase tracking-[0.24em] text-[#9b7c4a]">
+              ✦ Administración de Boda ✦
+            </p>
+            <h1 class="font-script text-[40px] sm:text-[46px] leading-none text-gold-foil">
+              Panel de Control
+            </h1>
+            <p id="admin-user-label" class="mt-1 font-serif italic text-[16.5px] text-[#755f4a]"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-gold-outline inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
+            >
+              Ver Invitación ↗
+            </a>
+            <button
+              id="refresh-all-btn"
+              type="button"
+              class="cursor-pointer rounded-full border border-[#dec391] bg-[#fbf5e8] px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#7c5d2c] hover:bg-[#f2e4c7]"
+            >
+              Actualizar
+            </button>
+            <button
+              id="logout-btn"
+              type="button"
+              class="cursor-pointer rounded-full border border-[#d8b4aa] bg-[#fdf5f3] px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#984336] hover:bg-[#fae6e2]"
+            >
+              Salir
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="mt-5 flex gap-2 overflow-x-auto pb-1" aria-label="Secciones del panel">
+          <button data-admin-tab="summary" type="button" class="admin-tab-btn shrink-0 cursor-pointer rounded-full px-4 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition">
+            ✦ Resumen
+          </button>
+          <button data-admin-tab="guests" type="button" class="admin-tab-btn shrink-0 cursor-pointer rounded-full px-4 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition">
+            Invitados y RSVP
+          </button>
+          <button data-admin-tab="music" type="button" class="admin-tab-btn shrink-0 cursor-pointer rounded-full px-4 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition">
+            Música y Canciones
+          </button>
+          <button data-admin-tab="content" type="button" class="admin-tab-btn shrink-0 cursor-pointer rounded-full px-4 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition">
+            Contenido de Invitación
+          </button>
+          <button data-admin-tab="admins" type="button" class="admin-tab-btn shrink-0 cursor-pointer rounded-full px-4 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition">
+            Administradores
+          </button>
+        </nav>
+      </header>
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: DASHBOARD SUMMARY                                          -->
+      <!-- ================================================================= -->
+      <section data-tab-panel="summary" class="space-y-5">
+        <div id="kpi-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"></div>
+
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <!-- Side Breakdown & Progress -->
+          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs">
+            <h2 class="font-serif text-[26px] font-medium text-[#463629]">
+              Avance y Desglose por Lado
+            </h2>
+            <div id="progress-bars-wrap" class="mt-4 space-y-3"></div>
+            <div id="side-breakdown-wrap" class="mt-5 space-y-2.5"></div>
+          </div>
+
+          <!-- Recent RSVPs -->
+          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs">
+            <h2 class="font-serif text-[26px] font-medium text-[#463629]">
+              Últimas Respuestas Recibidas
+            </h2>
+            <div id="recent-rsvps-wrap" class="mt-4 space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: GUESTS & FAMILIES ADMINISTRATION                           -->
+      <!-- ================================================================= -->
+      <section data-tab-panel="guests" class="hidden space-y-5">
+        <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="font-serif text-[28px] font-medium text-[#463629] leading-tight">
+                Administración de Invitados por Familia
+              </h2>
+              <p class="font-serif italic text-[16.5px] text-[#7a6550]">
+                Agrega familias, asigna boletos, comparte su link único y revisa cuántas personas confirmaron
+              </p>
+            </div>
+            <button
+              id="open-add-family-btn"
+              type="button"
+              class="btn-gold shrink-0 cursor-pointer rounded-full px-5 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
+            >
+              + Agregar Familia
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <input
+              id="guest-filter-search"
+              type="search"
+              placeholder="Buscar familia, integrante o mesa..."
+              class="rounded-full border border-[#dcc292] bg-[#fffdf9] px-4 py-2 font-serif text-[17px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+            />
+            <select
+              id="guest-filter-status"
+              class="rounded-full border border-[#dcc292] bg-[#fffdf9] px-4 py-2 font-serif text-[17px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+            >
+              <option value="">Todos los estados RSVP</option>
+              <option value="confirmed">Confirmados (completo)</option>
+              <option value="partial">Confirmación parcial</option>
+              <option value="pending">Pendientes de responder</option>
+              <option value="declined">No asistirán</option>
+            </select>
+            <select
+              id="guest-filter-side"
+              class="rounded-full border border-[#dcc292] bg-[#fffdf9] px-4 py-2 font-serif text-[17px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
+            >
+              <option value="">Todos los lados</option>
+              <option value="novia">Lado Novia</option>
+              <option value="novio">Lado Novio</option>
+              <option value="ambos">Ambos</option>
+              <option value="amigos">Amigos</option>
+            </select>
+          </div>
+
+          <p id="families-count-label" class="mt-4 font-sans text-[11px] uppercase tracking-[0.18em] text-[#9b7c4a]"></p>
+          <div id="families-admin-list" class="mt-3 space-y-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: MUSIC & COLLABORATIVE SONGS                                -->
+      <!-- ================================================================= -->
+      <section data-tab-panel="music" class="hidden space-y-5">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <!-- Background Wedding Song -->
+          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs space-y-4">
+            <div>
+              <p class="font-sans text-[10px] uppercase tracking-[0.22em] text-[#9b7c4a]">
+                ✦ Reproductor de Vinilo Flotante ✦
+              </p>
+              <h2 class="font-serif text-[28px] font-medium text-[#463629]">
+                Canción de la Invitación
+              </h2>
+              <p class="font-serif italic text-[16.5px] text-[#7a6550]">
+                Sube tu archivo MP3/M4A o coloca un enlace directo. Sonará automáticamente al abrir el sobre.
+              </p>
+            </div>
+
+            <!-- Live Audio Preview -->
+            <div class="rounded-2xl border border-[#e6d3b0] bg-[#fbf6ec] p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-sans text-[10px] uppercase tracking-[0.18em] text-[#8d6b34]">
+                  Vista previa actual
+                </span>
+                <span id="music-source-badge" class="rounded-full border border-[#dec38e] bg-[#fffdf9] px-2.5 py-0.5 font-sans text-[9.5px] uppercase tracking-[0.14em] text-[#8d6b34]"></span>
+              </div>
+              <audio id="admin-music-preview" controls class="w-full"></audio>
+              <p id="music-current-src" class="font-mono text-[11.5px] text-[#8d7458] break-all"></p>
+            </div>
+
+            <!-- Upload New Audio File -->
+            <form id="music-upload-form" class="space-y-3 border-t border-[#ebd9b8] pt-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                    Título mostrado
+                  </label>
+                  <input
+                    id="music-title-input"
+                    type="text"
+                    placeholder="Ej. Perfect / Nuestra Canción"
+                    class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2 font-serif text-[17px] text-[#463629]"
+                  />
+                </div>
+                <div>
+                  <label class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                    Artista
+                  </label>
+                  <input
+                    id="music-artist-input"
+                    type="text"
+                    placeholder="Ej. Ed Sheeran"
+                    class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2 font-serif text-[17px] text-[#463629]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                  Subir archivo de audio (MP3, M4A, OGG, WAV — máx. 20 MB)
+                </label>
+                <input
+                  id="music-file-input"
+                  type="file"
+                  accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac"
+                  class="w-full rounded-xl border border-dashed border-[#cfa75c] bg-[#fbf7ee] p-3 font-sans text-[12.5px] text-[#5c4835]"
+                />
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button
+                  id="music-upload-btn"
+                  type="submit"
+                  class="btn-gold cursor-pointer rounded-full px-5 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.16em]"
+                >
+                  Subir y Activar Canción
+                </button>
+                <button
+                  id="music-reset-btn"
+                  type="button"
+                  class="cursor-pointer rounded-full border border-[#d8b4aa] bg-[#fdf5f3] px-4 py-2.5 font-sans text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#984336] hover:bg-[#fae6e2]"
+                >
+                  Quitar Audio Subido
+                </button>
+              </div>
+            </form>
+
+            <!-- Or Direct URL / Metadata Save -->
+            <form id="music-meta-form" class="space-y-3 border-t border-[#ebd9b8] pt-4">
+              <div>
+                <label class="block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#7c6449] mb-1">
+                  O usar URL de audio directa / ruta local
+                </label>
+                <input
+                  id="music-src-input"
+                  type="text"
+                  placeholder="/audio/nuestra-cancion.mp3 o https://..."
+                  class="w-full rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2 font-mono text-[13px] text-[#463629]"
+                />
+              </div>
+              <button
+                type="submit"
+                class="btn-gold-outline cursor-pointer rounded-full px-5 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
+              >
+                Guardar Título y URL de Audio
+              </button>
+            </form>
+          </div>
+
+          <!-- Collaborative Playlist Suggestions -->
+          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs space-y-4">
+            <div>
+              <p class="font-sans text-[10px] uppercase tracking-[0.22em] text-[#9b7c4a]">
+                ✦ Sugerencias de Invitados ✦
+              </p>
+              <h2 class="font-serif text-[28px] font-medium text-[#463629]">
+                Playlist Colaborativa
+              </h2>
+            </div>
+
+            <form id="spotify-url-form" class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="spotify-playlist-url-input"
+                type="url"
+                placeholder="https://open.spotify.com/playlist/..."
+                class="flex-1 rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2 font-mono text-[13px] text-[#463629]"
+              />
+              <button
+                type="submit"
+                class="btn-gold-outline shrink-0 cursor-pointer rounded-full px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.15em]"
+              >
+                Guardar Spotify
+              </button>
+            </form>
+
+            <div class="border-t border-[#ebd9b8] pt-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#8d6b34]">
+                  Canciones sugeridas
+                </span>
+                <span id="admin-songs-count" class="font-serif italic text-[15px] text-[#7a6550]"></span>
+              </div>
+              <ul id="admin-songs-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: FULL INVITATION CONTENT EDITOR (CMS)                       -->
+      <!-- ================================================================= -->
+      <section data-tab-panel="content" class="hidden space-y-5">
+        <form id="cms-full-form" class="space-y-5">
+          <div class="flex flex-col gap-3 rounded-[24px] border border-[#dec391]/85 bg-[#fffdf9]/95 p-5 sm:flex-row sm:items-center sm:justify-between shadow-xs">
+            <div>
+              <h2 class="font-serif text-[28px] font-medium text-[#463629] leading-tight">
+                Editor Completo de la Invitación
+              </h2>
+              <p class="font-serif italic text-[16.5px] text-[#7a6550]">
+                Cualquier cambio guardado se refleja automáticamente en la invitación en vivo
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="cms-save-btn"
+                type="submit"
+                class="btn-gold cursor-pointer rounded-full px-5 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
+              >
+                Guardar Todo
+              </button>
+              <button
+                id="cms-reset-btn"
+                type="button"
+                class="cursor-pointer rounded-full border border-[#d8b4aa] bg-[#fdf5f3] px-4 py-2.5 font-sans text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#984336] hover:bg-[#fae6e2]"
+              >
+                Restaurar Defecto
+              </button>
+            </div>
+          </div>
+
+          <!-- Section A: Couple, Parents & Hero -->
+          <details open class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              1. Novios, Padres y Portada
+            </summary>
+            <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label class="cms-label">Novia</label>
+                <input data-cfg="couple.bride" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Novio</label>
+                <input data-cfg="couple.groom" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Monograma</label>
+                <input data-cfg="couple.monogram" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Madre de la novia</label>
+                <input data-cfg="couple.brideParents.mother" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Padre de la novia</label>
+                <input data-cfg="couple.brideParents.father" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Madre del novio</label>
+                <input data-cfg="couple.groomParents.mother" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Padre del novio</label>
+                <input data-cfg="couple.groomParents.father" type="text" class="cms-input" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="cms-label">Frase de portada</label>
+                <input data-cfg="hero.quote" type="text" class="cms-input" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="cms-label">URL o ruta de foto de portada</label>
+                <input data-cfg="hero.image" type="text" class="cms-input font-mono text-[13px]" />
+              </div>
+            </div>
+          </details>
+
+          <!-- Section B: Date, RSVP Deadline & Adults Only -->
+          <details open class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              2. Fecha, Límite de Confirmación y Solo Adultos
+            </summary>
+            <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label class="cms-label">Fecha/Hora ISO (Contador regresivo)</label>
+                <input data-cfg="date.iso" type="text" class="cms-input font-mono text-[13px]" />
+              </div>
+              <div>
+                <label class="cms-label">Día (número)</label>
+                <input data-cfg="date.day" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Mes</label>
+                <input data-cfg="date.month" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Año</label>
+                <input data-cfg="date.year" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Día de la semana</label>
+                <input data-cfg="date.weekday" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Hora mostrada</label>
+                <input data-cfg="date.timeLabel" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Fecha completa (pie de página)</label>
+                <input data-cfg="date.displayFull" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">WhatsApp confirmaciones (sin +)</label>
+                <input data-cfg="rsvp.whatsappNumber" type="text" class="cms-input font-mono text-[13px]" />
+              </div>
+              <div>
+                <label class="cms-label">Texto fecha límite RSVP</label>
+                <input data-cfg="rsvp.deadline" type="text" class="cms-input" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="cms-label">Fecha límite ISO real (bloquea RSVP público después de esta fecha)</label>
+                <input data-cfg="rsvp.deadlineIso" type="text" class="cms-input font-mono text-[13px]" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-3 border-t border-[#ebd9b8] pt-4">
+                <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.16em] text-[#7c6449] cursor-pointer">
+                  <input data-cfg-bool="adultsOnly.enabled" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                  Mostrar aviso de evento exclusivo para adultos
+                </label>
+              </div>
+              <div>
+                <label class="cms-label">Etiqueta superior</label>
+                <input data-cfg="adultsOnly.badge" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Título del aviso</label>
+                <input data-cfg="adultsOnly.title" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Texto corto en pase familiar</label>
+                <input data-cfg="adultsOnly.shortNote" type="text" class="cms-input" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="cms-label">Mensaje completo</label>
+                <textarea data-cfg="adultsOnly.message" rows="2" class="cms-input"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <!-- Section C: Venue & Parking -->
+          <details class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              3. Ubicación y Estacionamiento
+            </summary>
+            <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div>
+                <label class="cms-label">Nombre del lugar</label>
+                <input data-cfg="venue.name" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Subtítulo / Salón</label>
+                <input data-cfg="venue.salon" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Ciudad</label>
+                <input data-cfg="venue.city" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Imagen del lugar</label>
+                <input data-cfg="venue.image" type="text" class="cms-input font-mono text-[13px]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="cms-label">Dirección completa</label>
+                <input data-cfg="venue.address" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Google Maps URL (Salón)</label>
+                <input data-cfg="venue.googleMapsUrl" type="url" class="cms-input font-mono text-[13px]" />
+              </div>
+              <div>
+                <label class="cms-label">Waze URL (Salón)</label>
+                <input data-cfg="venue.wazeUrl" type="url" class="cms-input font-mono text-[13px]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="cms-label">Embed URL del mapa (Salón)</label>
+                <input data-cfg="venue.embedUrl" type="url" class="cms-input font-mono text-[13px]" />
+              </div>
+
+              <div class="sm:col-span-2 border-t border-[#ebd9b8] pt-3">
+                <p class="font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#9b7c4a]">Estacionamiento</p>
+              </div>
+              <div>
+                <label class="cms-label">Título estacionamiento</label>
+                <input data-cfg="venue.parking.title" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Dirección estacionamiento</label>
+                <input data-cfg="venue.parking.address" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Referencia</label>
+                <input data-cfg="venue.parking.reference" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Seguridad</label>
+                <input data-cfg="venue.parking.security" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Horario</label>
+                <input data-cfg="venue.parking.schedule" type="text" class="cms-input" />
+              </div>
+              <div>
+                <label class="cms-label">Google Maps URL (Estacionamiento)</label>
+                <input data-cfg="venue.parking.googleMapsUrl" type="url" class="cms-input font-mono text-[13px]" />
+              </div>
+              <div>
+                <label class="cms-label">Waze URL (Estacionamiento)</label>
+                <input data-cfg="venue.parking.wazeUrl" type="url" class="cms-input font-mono text-[13px]" />
+              </div>
+              <div>
+                <label class="cms-label">Embed URL (Estacionamiento)</label>
+                <input data-cfg="venue.parking.embedUrl" type="url" class="cms-input font-mono text-[13px]" />
+              </div>
+            </div>
+          </details>
+
+          <!-- Section D: Timeline -->
+          <details class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              4. Itinerario / Horario
+            </summary>
+            <div class="mt-4 space-y-3">
+              <div id="cms-timeline-editor" class="space-y-3"></div>
+              <button
+                id="cms-add-timeline-btn"
+                type="button"
+                class="btn-gold-outline cursor-pointer rounded-full px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
+              >
+                + Agregar Evento al Itinerario
+              </button>
+            </div>
+          </details>
+
+          <!-- Section E: Gifts & Envelope Shower -->
+          <details class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              5. Mesa de Regalos y Transferencia
+            </summary>
+            <div class="mt-4 space-y-4">
+              <div>
+                <label class="cms-label">Texto introductorio</label>
+                <textarea data-cfg="gifts.intro" rows="2" class="cms-input"></textarea>
+              </div>
+
+              <div>
+                <p class="font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#9b7c4a] mb-2">Tiendas</p>
+                <div id="cms-stores-editor" class="space-y-3"></div>
+                <button
+                  id="cms-add-store-btn"
+                  type="button"
+                  class="mt-3 btn-gold-outline cursor-pointer rounded-full px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
+                >
+                  + Agregar Tienda
+                </button>
+              </div>
+
+              <div class="border-t border-[#ebd9b8] pt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.16em] text-[#7c6449] cursor-pointer">
+                    <input data-cfg-bool="gifts.envelopeShower.enabled" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                    Mostrar Lluvia de Sobres / Transferencia
+                  </label>
+                </div>
+                <div>
+                  <label class="cms-label">Título</label>
+                  <input data-cfg="gifts.envelopeShower.title" type="text" class="cms-input" />
+                </div>
+                <div>
+                  <label class="cms-label">Banco</label>
+                  <input data-cfg="gifts.envelopeShower.bank" type="text" class="cms-input" />
+                </div>
+                <div>
+                  <label class="cms-label">Titular</label>
+                  <input data-cfg="gifts.envelopeShower.holder" type="text" class="cms-input" />
+                </div>
+                <div>
+                  <label class="cms-label">CLABE Interbancaria</label>
+                  <input data-cfg="gifts.envelopeShower.clabe" type="text" class="cms-input font-mono text-[13px]" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="cms-label">Descripción</label>
+                  <textarea data-cfg="gifts.envelopeShower.description" rows="2" class="cms-input"></textarea>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Section F: Dress Code & Swatches -->
+          <details class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              6. Código de Vestimenta y Paleta
+            </summary>
+            <div class="mt-4 space-y-4">
+              <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label class="cms-label">Estilo</label>
+                  <input data-cfg="dressCode.style" type="text" class="cms-input" />
+                </div>
+                <div>
+                  <label class="cms-label">Nota adicional (ej. reservar blanco)</label>
+                  <input data-cfg="dressCode.note" type="text" class="cms-input" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="cms-label">Descripción</label>
+                  <textarea data-cfg="dressCode.description" rows="2" class="cms-input"></textarea>
+                </div>
+              </div>
+
+              <div>
+                <p class="font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#9b7c4a] mb-2">Paleta de colores</p>
+                <div id="cms-swatches-editor" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                <button
+                  id="cms-add-swatch-btn"
+                  type="button"
+                  class="mt-3 btn-gold-outline cursor-pointer rounded-full px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
+                >
+                  + Agregar Color
+                </button>
+              </div>
+            </div>
+          </details>
+        </form>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: ADMINISTRATORS                                             -->
+      <!-- ================================================================= -->
+      <section data-tab-panel="admins" class="hidden space-y-5">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs">
+            <h2 class="font-serif text-[26px] font-medium text-[#463629]">
+              Administradores Activos
+            </h2>
+            <ul id="admins-list" class="mt-4 space-y-2.5"></ul>
+          </div>
+
+          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs">
+            <h2 class="font-serif text-[26px] font-medium text-[#463629]">
+              Agregar Nuevo Administrador
+            </h2>
+            <p class="mt-1 font-serif italic text-[16px] text-[#7a6550]">
+              Permite acceso a tu pareja o wedding planner para gestionar invitados y contenido.
+            </p>
+            <form id="create-admin-form" class="mt-4 space-y-3">
+              <div>
+                <label class="cms-label">Nombre completo</label>
+                <input id="new-admin-name" type="text" required class="cms-input" placeholder="Ej. Alejandra Hernández" />
+              </div>
+              <div>
+                <label class="cms-label">Correo electrónico</label>
+                <input id="new-admin-email" type="email" required class="cms-input" placeholder="alejandra@boda.com" />
+              </div>
+              <div>
+                <label class="cms-label">Contraseña (mín. 6 caracteres)</label>
+                <input id="new-admin-password" type="password" required minlength="6" class="cms-input" placeholder="••••••••" />
+              </div>
+              <div>
+                <label class="cms-label">Rol</label>
+                <select id="new-admin-role" class="cms-input">
+                  <option value="admin">Administrador</option>
+                  <option value="organizer">Organizador / Planner</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                class="btn-gold cursor-pointer rounded-full px-5 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
+              >
+                Crear Administrador
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: ADD / EDIT FAMILY                                            -->
+    <!-- =================================================================== -->
+    <div id="family-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#231910]/60 p-4 backdrop-blur-xs">
+      <div class="max-h-[90svh] w-full max-w-lg overflow-y-auto rounded-[24px] border border-[#dec391] bg-[#fffdf9] p-6 shadow-2xl">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="family-modal-title" class="font-serif text-[28px] font-medium text-[#463629]">
+            Nueva Familia
+          </h3>
+          <button id="close-family-modal-btn" type="button" class="cursor-pointer rounded-full px-3 py-1 font-sans text-[16px] text-[#8d6b34] hover:bg-[#f6ecd7]">
+            ✕
+          </button>
+        </div>
+
+        <form id="family-form" class="mt-4 space-y-3.5">
+          <input id="fam-id" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="cms-label">Nombre de la familia o invitado *</label>
+              <input id="fam-name" type="text" required placeholder="Ej. Familia Pérez" class="cms-input" />
+            </div>
+            <div>
+              <label class="cms-label">Boletos asignados *</label>
+              <input id="fam-tickets" type="number" min="1" max="50" required value="2" class="cms-input" />
+            </div>
+            <div>
+              <label class="cms-label">Lado</label>
+              <select id="fam-side" class="cms-input">
+                <option value="ambos">Ambos</option>
+                <option value="novia">Novia</option>
+                <option value="novio">Novio</option>
+                <option value="amigos">Amigos</option>
+              </select>
+            </div>
+            <div>
+              <label class="cms-label">Mesa asignada (opcional)</label>
+              <input id="fam-table" type="text" placeholder="Ej. Mesa 4" class="cms-input" />
+            </div>
+            <div>
+              <label class="cms-label">Teléfono / WhatsApp (opcional)</label>
+              <input id="fam-phone" type="text" placeholder="Ej. 5213312345678" class="cms-input font-mono text-[13px]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="cms-label">Integrantes (un nombre por línea)</label>
+              <textarea id="fam-members" rows="4" placeholder="Sr. Carlos Pérez&#10;Sra. María Elena&#10;Sofía Pérez" class="cms-input"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="cms-label">Mensaje personalizado en el pase (opcional)</label>
+              <textarea id="fam-personal-msg" rows="2" placeholder="Será un honor celebrar con ustedes..." class="cms-input"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="cms-label">Notas internas (solo visibles para novios)</label>
+              <input id="fam-internal-notes" type="text" placeholder="Ej. Tíos de Guadalajara" class="cms-input" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.15em] text-[#7c6449] cursor-pointer">
+                <input id="fam-sent" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Marcar invitación como ya enviada
+              </label>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="cancel-family-modal-btn" type="button" class="btn-gold-outline cursor-pointer rounded-full px-4 py-2 font-sans text-[10.5px] uppercase tracking-[0.16em]">
+              Cancelar
+            </button>
+            <button id="save-family-btn" type="submit" class="btn-gold cursor-pointer rounded-full px-5 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.18em]">
+              Guardar Familia
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: MANUAL ADMIN RSVP OVERRIDE                                   -->
+    <!-- =================================================================== -->
+    <div id="rsvp-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#231910]/60 p-4 backdrop-blur-xs">
+      <div class="w-full max-w-md rounded-[24px] border border-[#dec391] bg-[#fffdf9] p-6 shadow-2xl">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="rsvp-modal-title" class="font-serif text-[26px] font-medium text-[#463629]">
+            Registrar Confirmación
+          </h3>
+          <button id="close-rsvp-modal-btn" type="button" class="cursor-pointer rounded-full px-3 py-1 font-sans text-[16px] text-[#8d6b34] hover:bg-[#f6ecd7]">
+            ✕
+          </button>
+        </div>
+
+        <form id="admin-rsvp-form" class="mt-4 space-y-3.5">
+          <input id="rsvp-fam-id" type="hidden" />
+          <div>
+            <label class="cms-label">Cantidad de personas que asistirán</label>
+            <select id="rsvp-confirmed-select" class="cms-input"></select>
+          </div>
+          <div>
+            <label class="cms-label">Nota / comentario (opcional)</label>
+            <input id="rsvp-admin-note" type="text" class="cms-input" placeholder="Ej. Confirmó por teléfono" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button
+              id="rsvp-reset-pending-btn"
+              type="button"
+              class="cursor-pointer rounded-full border border-[#d8b4aa] bg-[#fdf5f3] px-3.5 py-2 font-sans text-[10px] uppercase tracking-[0.14em] text-[#984336] hover:bg-[#fae6e2]"
+            >
+              Reiniciar a Pendiente
+            </button>
+            <button type="submit" class="btn-gold cursor-pointer rounded-full px-5 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.18em]">
+              Guardar RSVP
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <style is:global>
+    .cms-label {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #7c6449;
+      margin-bottom: 0.25rem;
+    }
+    .cms-input {
+      width: 100%;
+      border-radius: 0.75rem;
+      border: 1px solid #dcc292;
+      background-color: #fffdf9;
+      padding: 0.5rem 0.85rem;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      color: #463629;
+    }
+    .cms-input:focus {
+      border-color: #b68c44;
+      outline: none;
+    }
+  </style>
+
+  <script>
+    import { initAdminPanel } from '../lib/adminPanel';
+    initAdminPanel();
+  </script>
+</Layout>

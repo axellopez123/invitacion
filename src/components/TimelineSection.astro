@@ -51,7 +51,7 @@ function renderIconType(icon: TimelineEvent['icon']) {
       ✦
     </div>
 
-    <div class="space-y-12 py-6">
+    <div id="timeline-items-list" class="space-y-12 py-6">
       {events.map((event, idx) => {
         const isEven = idx % 2 === 0;
         const iconType = renderIconType(event.icon);

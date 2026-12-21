@@ -22,6 +22,7 @@ const { guest } = Astro.props;
     <img
       src={weddingConfig.hero.image}
       alt="Alejandra y Axel comprometidos bajo las estrellas"
+      data-cms="hero.image"
       class="h-full w-full object-cover object-[44%_bottom]"
       fetchpriority="high"
       decoding="async"
@@ -56,20 +57,23 @@ const { guest } = Astro.props;
 
   <!-- Layer 3 (Foreground Content): Elevated Names & Quote in Upper Night Sky -->
   <div class="relative z-20 flex flex-col items-center text-center mt-1 px-4 max-w-[380px]">
-    {guest && (
-      <div
-        class="hero-reveal mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#e6ca8e]/65 bg-[#1c1510]/65 px-4 py-1.5 backdrop-blur-md shadow-md"
-      >
-        <span class="text-[#ebd093] text-[11px]">✦</span>
-        <span class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#f7e7c2]">
-          {guest.familyName} · {guest.tickets} {guest.tickets === 1 ? 'Boleto' : 'Boletos'}
-        </span>
-        <span class="text-[#ebd093] text-[11px]">✦</span>
-      </div>
-    )}
+    <div
+      id="hero-guest-badge"
+      class:list={[
+        'hero-reveal mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#e6ca8e]/65 bg-[#1c1510]/65 px-4 py-1.5 backdrop-blur-md shadow-md',
+        !guest && 'hidden',
+      ]}
+    >
+      <span class="text-[#ebd093] text-[11px]">✦</span>
+      <span id="hero-guest-badge-text" class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#f7e7c2]">
+        {guest ? `${guest.familyName} · ${guest.tickets} ${guest.tickets === 1 ? 'Boleto' : 'Boletos'}` : ''}
+      </span>
+      <span class="text-[#ebd093] text-[11px]">✦</span>
+    </div>
 
     <h1 class="hero-reveal flex flex-col items-center leading-none">
       <span
+        data-cms="couple.bride"
         class="font-names text-[68px] sm:text-[78px] leading-[1.02] bg-gradient-to-b from-[#fff7e0] via-[#eed293] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(14,10,7,0.88)] px-3"
       >
         {weddingConfig.couple.bride}
@@ -78,13 +82,14 @@ const { guest } = Astro.props;
         &amp;
       </span>
       <span
+        data-cms="couple.groom"
         class="font-names text-[68px] sm:text-[78px] leading-[1.02] bg-gradient-to-b from-[#fff7e0] via-[#eed293] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(14,10,7,0.88)] px-3"
       >
         {weddingConfig.couple.groom}
       </span>
     </h1>
 
-    <p class="hero-reveal mt-2 font-serif italic text-[18.5px] sm:text-[20px] text-[#f9f1e2] drop-shadow-[0_2px_12px_rgba(14,10,7,0.92)] leading-snug max-w-[325px]">
+    <p data-cms="hero.quote" class="hero-reveal mt-2 font-serif italic text-[18.5px] sm:text-[20px] text-[#f9f1e2] drop-shadow-[0_2px_12px_rgba(14,10,7,0.92)] leading-snug max-w-[325px]">
       {weddingConfig.hero.quote}
     </p>
   </div>

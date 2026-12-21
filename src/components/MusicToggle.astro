@@ -9,9 +9,18 @@ const { music } = weddingConfig;
   id="music-player-dock"
   class="fixed bottom-4 right-4 z-40 flex items-center"
   data-audio-src={music.src}
+  data-audio-title={music.title}
+  data-audio-artist={music.artist}
 >
-  <!-- Optional custom song file: drop your MP3 at public/audio/nuestra-cancion.mp3 -->
-  <audio id="wedding-bg-audio" preload="none" loop playsinline></audio>
+  <!-- Cross-browser audio element (Safari iOS/macOS compliant: playsinline + preload="auto", no crossorigin attr) -->
+  <audio
+    id="wedding-bg-audio"
+    preload="auto"
+    loop
+    playsinline
+    webkit-playsinline="true"
+    x-webkit-airplay="allow"
+  ></audio>
 
   <button
     id="music-toggle-btn"
@@ -42,7 +51,10 @@ const { music } = weddingConfig;
 
     <!-- Track Title & Animated Golden Equalizer -->
     <span class="flex flex-col items-start text-left leading-none pr-0.5">
-      <span class="font-sans text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#9b7a44]">
+      <span
+        data-cms="music.title"
+        class="font-sans text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#9b7a44] max-w-[138px] truncate"
+      >
         {music.title}
       </span>
       <span class="mt-1 flex items-end gap-1.5">
@@ -72,55 +84,110 @@ const { music } = weddingConfig;
   const statusLabel = document.getElementById('music-status-label');
   const audioEl = document.getElementById('wedding-bg-audio') as HTMLAudioElement | null;
 
-  const customSrc = dock?.dataset.audioSrc || '/audio/nuestra-cancion.mp3';
+  let configuredSrc = dock?.dataset.audioSrc || '/audio/a-sky-full-of-stars.mp3';
+  let configuredTitle = dock?.dataset.audioTitle || 'A Sky Full of Stars';
+  let configuredArtist = dock?.dataset.audioArtist || 'Coldplay';
+
+  // Active pre-verified playable URL (local/uploaded MP3 or Apple M4A preview)
+  let playableUrl = '';
+  let audioSourceReady = false;
+  let audioFailed = false;
 
   let audioCtx: AudioContext | null = null;
   let isPlaying = false;
-  let usingCustomMp3 = false;
-  let customMp3Failed = false;
+  let usingHtmlAudio = false;
   let loopTimer: number | null = null;
   let stepIndex = 0;
 
-  // Romantic Pachelbel-inspired harp/music-box fallback progression (D major)
-  const melody = [
-    587.33, 440.0, 369.99, 440.0,
-    554.37, 440.0, 329.63, 440.0,
-    493.88, 369.99, 293.66, 369.99,
-    440.0, 369.99, 329.63, 369.99,
-    392.0, 293.66, 246.94, 293.66,
-    369.99, 293.66, 220.0, 293.66,
-    392.0, 329.63, 246.94, 329.63,
-    440.0, 329.63, 277.18, 329.63,
+  // Fallback dreamy piano arpeggio in F# major / D#m (A Sky Full of Stars progression: D#m -> B -> F# -> A#m)
+  const skyProgression: Array<[number, number, number]> = [
+    // D#m7
+    [155.56, 311.13, 466.16],
+    [155.56, 369.99, 554.37],
+    [155.56, 466.16, 622.25],
+    [155.56, 369.99, 554.37],
+    // Bmaj7
+    [123.47, 293.66, 466.16],
+    [123.47, 369.99, 554.37],
+    [123.47, 466.16, 587.33],
+    [123.47, 369.99, 493.88],
+    // F#
+    [185.0, 277.18, 466.16],
+    [185.0, 369.99, 554.37],
+    [185.0, 466.16, 739.99],
+    [185.0, 369.99, 554.37],
+    // A#m7
+    [116.54, 277.18, 466.16],
+    [116.54, 349.23, 554.37],
+    [116.54, 466.16, 698.46],
+    [116.54, 349.23, 554.37],
   ];
 
-  function playSynthNote(freq: number) {
-    if (!audioCtx) return;
+  function getAudioContextClass() {
+    return (
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    );
+  }
+
+  /**
+   * CRITICAL FOR SAFARI (iOS & macOS):
+   * Must be invoked SYNCHRONOUSLY inside a user gesture (click / tap) before any await,
+   * otherwise Safari keeps AudioContext permanently suspended.
+   */
+  function unlockWebAudioSynchronously() {
+    const AudioCtx = getAudioContextClass();
+    if (!AudioCtx) return;
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    try {
+      const silentBuffer = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = silentBuffer;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch {
+      // ignore unlock errors
+    }
+  }
+
+  function playPianoChord(freqs: [number, number, number]) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const oscHarm = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const harmGain = audioCtx.createGain();
+    freqs.forEach((freq, idx) => {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const harm = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const harmGain = audioCtx.createGain();
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
+      osc.type = idx === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
 
-    oscHarm.type = 'triangle';
-    oscHarm.frequency.setValueAtTime(freq * 2, now);
-    harmGain.gain.setValueAtTime(0.075, now);
+      harm.type = 'sine';
+      harm.frequency.setValueAtTime(freq * 2, now);
+      harmGain.gain.setValueAtTime(0.05, now);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.052, now + 0.045);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.95);
+      const peak = idx === 0 ? 0.042 : 0.032;
+      const startOffset = idx * 0.045;
+      gain.gain.setValueAtTime(0.0001, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(peak, now + startOffset + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + 1.45);
 
-    osc.connect(gain);
-    oscHarm.connect(harmGain);
-    harmGain.connect(gain);
-    gain.connect(audioCtx.destination);
+      osc.connect(gain);
+      harm.connect(harmGain);
+      harmGain.connect(gain);
+      gain.connect(audioCtx.destination);
 
-    osc.start(now);
-    oscHarm.start(now);
-    osc.stop(now + 2.05);
-    oscHarm.stop(now + 2.05);
+      osc.start(now + startOffset);
+      harm.start(now + startOffset);
+      osc.stop(now + startOffset + 1.5);
+      harm.stop(now + startOffset + 1.5);
+    });
   }
 
   function syncUI() {
@@ -128,62 +195,152 @@ const { music } = weddingConfig;
     vinylEl?.classList.toggle('is-playing', isPlaying);
     eqEl?.classList.toggle('is-playing', isPlaying);
     if (statusLabel) {
-      statusLabel.textContent = isPlaying ? 'Sonando' : 'Pausa';
+      statusLabel.textContent = isPlaying ? 'Sonando' : 'Tocar';
     }
   }
 
   function startSynthFallback() {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) return;
-
-    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (!audioCtx) {
+      unlockWebAudioSynchronously();
+    }
+    if (!audioCtx) return;
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
 
-    usingCustomMp3 = false;
+    usingHtmlAudio = false;
     isPlaying = true;
     syncUI();
 
+    if (loopTimer !== null) {
+      clearTimeout(loopTimer);
+      loopTimer = null;
+    }
+
     const triggerNext = () => {
-      if (!isPlaying || usingCustomMp3) return;
-      playSynthNote(melody[stepIndex % melody.length]);
+      if (!isPlaying || usingHtmlAudio) return;
+      playPianoChord(skyProgression[stepIndex % skyProgression.length]);
       stepIndex += 1;
-      loopTimer = window.setTimeout(triggerNext, 620);
+      loopTimer = window.setTimeout(triggerNext, 540);
     };
     triggerNext();
   }
 
-  async function startMusic() {
-    if (isPlaying) return;
+  function setPlayableAudio(url: string) {
+    playableUrl = url;
+    audioSourceReady = true;
+    audioFailed = false;
+    if (audioEl && audioEl.src !== url) {
+      audioEl.src = url;
+      audioEl.load();
+    }
+  }
 
-    // Try custom MP3 first if not previously failed (respects first user gesture on mobile)
-    if (audioEl && !customMp3Failed) {
-      if (!audioEl.src) {
-        audioEl.src = customSrc;
+  async function verifyAudioExists(url: string): Promise<boolean> {
+    if (!url) return false;
+    // External direct audio URLs (e.g. CDN / custom MP3 host) are trusted directly
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      // If it points to our own API, verify via HEAD
+      if (url.includes('/api/v1/settings/music/file/')) {
+        try {
+          const res = await fetch(url, { method: 'HEAD' });
+          return res.ok;
+        } catch {
+          return false;
+        }
       }
-      audioEl.volume = 0.55;
-      try {
-        await audioEl.play();
-        usingCustomMp3 = true;
-        isPlaying = true;
-        syncUI();
-        return;
-      } catch {
-        // File missing or not yet uploaded -> smoothly fall back to acoustic wedding melody
-        customMp3Failed = true;
-        audioEl.pause();
-      }
+      return true;
+    }
+    // Same-origin file (e.g. /audio/a-sky-full-of-stars.mp3)
+    try {
+      const res = await fetch(url, { method: 'HEAD' });
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      return res.ok && !ct.includes('text/html');
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Pre-resolves the audio URL BEFORE the user clicks/taps anything so Safari can
+   * call audioEl.play() synchronously inside the tap gesture without waiting on fetch().
+   */
+  async function prepareAudioSource() {
+    audioSourceReady = false;
+    audioFailed = false;
+
+    // 1. First try the configured/uploaded full track (admin upload or public/audio/*.mp3)
+    if (configuredSrc && (await verifyAudioExists(configuredSrc))) {
+      setPlayableAudio(configuredSrc);
+      return;
     }
 
+    // 2. While no full MP3 is uploaded, resolve official M4A audio (native AAC for Safari + all browsers)
+    const searchQuery = `${configuredTitle} ${configuredArtist}`.trim() || 'A Sky Full of Stars Coldplay';
+    try {
+      const res = await fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(searchQuery)}&entity=song&limit=3`
+      );
+      if (res.ok) {
+        const data = (await res.json()) as {
+          results?: Array<{ previewUrl?: string; trackName?: string; artistName?: string }>;
+        };
+        const match =
+          data.results?.find((r) => r.previewUrl) || null;
+        if (match?.previewUrl) {
+          setPlayableAudio(match.previewUrl);
+          return;
+        }
+      }
+    } catch {
+      // Offline or blocked -> synth fallback will run seamlessly
+    }
+  }
+
+  /**
+   * Starts playback synchronously inside the user gesture for full Safari iOS/macOS compatibility.
+   */
+  function startMusicFromGesture() {
+    if (isPlaying) return;
+
+    // Step 1: Unlock WebAudio synchronously inside the gesture (guarantees fallback works on Safari!)
+    unlockWebAudioSynchronously();
+
+    // Step 2: If an HTMLAudio source is preloaded and ready, start it synchronously
+    if (audioEl && audioSourceReady && playableUrl && !audioFailed) {
+      if (!audioEl.src) {
+        audioEl.src = playableUrl;
+      }
+      // Note: audioEl.volume is read-only on iOS Safari; wrapped safely
+      try {
+        audioEl.volume = 0.65;
+      } catch {
+        // ignore on iOS
+      }
+
+      const playPromise = audioEl.play();
+      usingHtmlAudio = true;
+      isPlaying = true;
+      syncUI();
+
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          audioFailed = true;
+          audioEl.pause();
+          // AudioContext is already unlocked synchronously above, so Safari plays immediately!
+          startSynthFallback();
+        });
+      }
+      return;
+    }
+
+    // Step 3: Instant synth fallback if audio source hasn't resolved yet or offline
     startSynthFallback();
   }
 
   function stopMusic() {
     isPlaying = false;
-    if (usingCustomMp3 && audioEl) {
+    if (audioEl) {
       audioEl.pause();
     }
     if (loopTimer !== null) {
@@ -193,18 +350,41 @@ const { music } = weddingConfig;
     syncUI();
   }
 
+  // Smoothly switch to real track if it finishes resolving right after envelope tap
+  audioEl?.addEventListener('error', () => {
+    if (isPlaying && usingHtmlAudio) {
+      audioFailed = true;
+      startSynthFallback();
+    }
+  });
+
+  // Keep UI in sync if OS/Safari pauses media (e.g. AirPods removed or Control Center)
+  audioEl?.addEventListener('pause', () => {
+    if (usingHtmlAudio && isPlaying && !document.hidden) {
+      isPlaying = false;
+      syncUI();
+    }
+  });
+
+  audioEl?.addEventListener('play', () => {
+    if (usingHtmlAudio && !isPlaying) {
+      isPlaying = true;
+      syncUI();
+    }
+  });
+
   toggleBtn?.addEventListener('click', () => {
     if (isPlaying) {
       stopMusic();
     } else {
       window.dispatchEvent(new CustomEvent('playlist:stopPreview'));
-      startMusic();
+      startMusicFromGesture();
     }
   });
 
-  // Mobile-compliant autoplay: activates directly inside the user's tap gesture on the wax seal!
+  // Mobile & Safari compliant autoplay: runs synchronously inside the wax seal tap!
   window.addEventListener('envelope:opening', () => {
-    startMusic();
+    startMusicFromGesture();
   });
 
   // Pause cleanly when a guest listens to a song preview in the collaborative playlist
@@ -218,4 +398,38 @@ const { music } = weddingConfig;
       stopMusic();
     }
   });
+
+  // Re-prepare audio whenever admin updates music settings from backend
+  window.addEventListener('wedding:settings-loaded', (event: Event) => {
+    const cfg = (event as CustomEvent).detail;
+    const nextSrc = dock?.dataset.audioSrc || cfg?.music?.src;
+    const nextTitle = cfg?.music?.title || configuredTitle;
+    const nextArtist = cfg?.music?.artist || configuredArtist;
+
+    const changed =
+      (nextSrc && nextSrc !== configuredSrc) ||
+      nextTitle !== configuredTitle ||
+      nextArtist !== configuredArtist;
+
+    if (changed) {
+      if (nextSrc) configuredSrc = nextSrc;
+      configuredTitle = nextTitle;
+      configuredArtist = nextArtist;
+      prepareAudioSource().then(() => {
+        if (isPlaying && audioSourceReady && audioEl && playableUrl) {
+          audioEl.play().then(() => {
+            if (loopTimer !== null) {
+              clearTimeout(loopTimer);
+              loopTimer = null;
+            }
+            usingHtmlAudio = true;
+            syncUI();
+          }).catch(() => {});
+        }
+      });
+    }
+  });
+
+  // Preload immediately on page load so audio is ready BEFORE the guest taps the wax seal!
+  prepareAudioSource();
 </script>

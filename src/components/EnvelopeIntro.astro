@@ -173,20 +173,31 @@ const { guest } = Astro.props;
         id="envelope-caption"
         class="mt-8 flex flex-col items-center text-center px-6 pointer-events-auto"
       >
-        {guest ? (
-          <div class="mb-3 rounded-full border border-[#efe0bc]/65 bg-[#465338]/60 px-5 py-2 backdrop-blur-xs shadow-md">
-            <p class="font-sans text-[11px] uppercase tracking-[0.24em] text-[#f4e2b8]">
-              Invitación Especial Para
-            </p>
-            <p class="font-serif text-[25px] font-medium text-[#fffaf0] leading-snug">
-              {guest.familyName}
-            </p>
-          </div>
-        ) : (
-          <p class="font-names text-[40px] leading-tight text-[#fff6df] drop-shadow-[0_2px_10px_rgba(32,42,24,0.45)] mb-1">
-            {weddingConfig.couple.fullNames}
+        <div
+          id="envelope-guest-box"
+          class:list={[
+            'mb-3 rounded-full border border-[#efe0bc]/65 bg-[#465338]/60 px-5 py-2 backdrop-blur-xs shadow-md',
+            !guest && 'hidden',
+          ]}
+        >
+          <p class="font-sans text-[11px] uppercase tracking-[0.24em] text-[#f4e2b8]">
+            Invitación Especial Para
           </p>
-        )}
+          <p id="envelope-guest-name" class="font-serif text-[25px] font-medium text-[#fffaf0] leading-snug">
+            {guest?.familyName ?? ''}
+          </p>
+        </div>
+
+        <p
+          id="envelope-couple-title"
+          data-cms="couple.fullNames"
+          class:list={[
+            'font-names text-[40px] leading-tight text-[#fff6df] drop-shadow-[0_2px_10px_rgba(32,42,24,0.45)] mb-1',
+            guest && 'hidden',
+          ]}
+        >
+          {weddingConfig.couple.fullNames}
+        </p>
 
         <p class="font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#faf0d6] drop-shadow-[0_1px_6px_rgba(32,42,24,0.45)] animate-pulse">
           ✦ Toca el sello para abrir ✦
@@ -315,14 +326,17 @@ const { guest } = Astro.props;
     if (isOpening || !overlay) return;
     isOpening = true;
 
+    // Trigger music autoplay synchronously inside the tap gesture (works on Safari iOS/macOS, even with Reduce Motion)
+    if (!instant) {
+      window.dispatchEvent(new CustomEvent('envelope:opening'));
+    }
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (instant || prefersReduced) {
       finishOpen();
       return;
     }
 
-    // Trigger music autoplay permission on user gesture if desired
-    window.dispatchEvent(new CustomEvent('envelope:opening'));
     launchGoldenSparks();
 
     const tl = gsap.timeline({

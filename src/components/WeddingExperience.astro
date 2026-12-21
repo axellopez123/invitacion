@@ -41,6 +41,9 @@ const { guest } = Astro.props;
   import gsap from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import Lenis from 'lenis';
+  import { hydrateWeddingSettings } from '../lib/liveHydration';
+
+  hydrateWeddingSettings();
 
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });

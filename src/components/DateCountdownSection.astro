@@ -37,29 +37,29 @@ const { date, couple, venue } = weddingConfig;
 
       <div class="relative z-10">
         <!-- Editorial Calendar Triptych: DOMINGO | 31 | ENERO 2027 -->
-        <p class="font-sans text-[12px] uppercase tracking-[0.3em] text-[#8d6b34]">
+        <p data-cms="date.month" class="font-sans text-[12px] uppercase tracking-[0.3em] text-[#8d6b34]">
           {date.month}
         </p>
 
         <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
           <div class="border-y border-[#e2c997]/80 py-2">
-            <span class="font-sans text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.2em] text-[#6d5844]">
+            <span data-cms="date.weekday" class="font-sans text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.2em] text-[#6d5844]">
               {date.weekday}
             </span>
           </div>
 
-          <span class="font-serif text-[64px] sm:text-[70px] font-normal leading-none text-gold-foil px-1 tabular-nums">
+          <span data-cms="date.day" class="font-serif text-[64px] sm:text-[70px] font-normal leading-none text-gold-foil px-1 tabular-nums">
             {date.day}
           </span>
 
           <div class="border-y border-[#e2c997]/80 py-2">
-            <span class="font-sans text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.2em] text-[#6d5844]">
+            <span data-cms="date.timeLabel" class="font-sans text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.2em] text-[#6d5844]">
               {date.timeLabel}
             </span>
           </div>
         </div>
 
-        <p class="mt-2 font-serif text-[23px] tracking-[0.26em] text-[#7c5d2c]">
+        <p data-cms="date.year" class="mt-2 font-serif text-[23px] tracking-[0.26em] text-[#7c5d2c]">
           {date.year}
         </p>
 
@@ -165,9 +165,17 @@ const { date, couple, venue } = weddingConfig;
   const calBtn = document.getElementById('add-to-calendar-btn');
 
   if (section) {
-    const iso = section.dataset.weddingIso || '2027-01-31T17:30:00-06:00';
-    const targetMs = new Date(iso).getTime();
+    let iso = section.dataset.weddingIso || '2027-01-31T17:30:00-06:00';
+    let targetMs = new Date(iso).getTime();
     const pad = (n: number) => String(n).padStart(2, '0');
+
+    window.addEventListener('wedding:settings-loaded', () => {
+      if (section.dataset.weddingIso) {
+        iso = section.dataset.weddingIso;
+        targetMs = new Date(iso).getTime();
+        tick();
+      }
+    });
 
     function tick() {
       const diff = targetMs - Date.now();

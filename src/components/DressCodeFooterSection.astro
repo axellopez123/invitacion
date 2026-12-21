@@ -37,10 +37,10 @@ const { dressCode, adultsOnly, couple, date } = weddingConfig;
       </svg>
     </div>
 
-    <p class="font-serif text-[25px] italic font-medium text-[#524032]">
+    <p data-cms="dressCode.style" class="font-serif text-[25px] italic font-medium text-[#524032]">
       {dressCode.style}
     </p>
-    <p class="mt-2 font-serif text-[18.5px] text-[#74604c] leading-relaxed">
+    <p data-cms="dressCode.description" class="mt-2 font-serif text-[18.5px] text-[#74604c] leading-relaxed">
       {dressCode.description}
     </p>
 
@@ -48,7 +48,7 @@ const { dressCode, adultsOnly, couple, date } = weddingConfig;
     <p class="mt-6 font-sans text-[11px] uppercase tracking-[0.22em] text-[#9b7d4c]">
       Paleta Sugerida
     </p>
-    <div class="mt-3 flex flex-wrap items-center justify-center gap-3.5">
+    <div id="dress-swatches-list" class="mt-3 flex flex-wrap items-center justify-center gap-3.5">
       {dressCode.swatches.map((swatch) => (
         <div class="flex flex-col items-center gap-1.5">
           <span
@@ -64,7 +64,7 @@ const { dressCode, adultsOnly, couple, date } = weddingConfig;
       ))}
     </div>
 
-    <p class="mt-6 font-serif italic text-[17.5px] text-[#8f7559] max-w-[330px] mx-auto">
+    <p data-cms="dressCode.note" class="mt-6 font-serif italic text-[17.5px] text-[#8f7559] max-w-[330px] mx-auto">
       {dressCode.note}
     </p>
 
@@ -80,12 +80,12 @@ const { dressCode, adultsOnly, couple, date } = weddingConfig;
         </div>
         <div class="relative z-10">
           <p class="font-sans text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#9b7c4a]">
-            ✦ {adultsOnly.badge} ✦
+            ✦ <span data-cms="adultsOnly.badge">{adultsOnly.badge}</span> ✦
           </p>
-          <h3 class="mt-1 font-script text-[36px] sm:text-[40px] leading-tight text-gold-foil text-balance">
+          <h3 data-cms="adultsOnly.title" class="mt-1 font-script text-[36px] sm:text-[40px] leading-tight text-gold-foil text-balance">
             {adultsOnly.title}
           </h3>
-          <p class="mt-2 font-serif text-[18px] leading-relaxed text-[#675544] max-w-[315px] mx-auto">
+          <p data-cms="adultsOnly.message" class="mt-2 font-serif text-[18px] leading-relaxed text-[#675544] max-w-[315px] mx-auto">
             {adultsOnly.message}
           </p>
         </div>
@@ -101,17 +101,17 @@ const { dressCode, adultsOnly, couple, date } = weddingConfig;
       <span class="h-px w-10 bg-gradient-to-l from-transparent to-[#d6b984]"></span>
     </div>
 
-    <p class="font-names text-[60px] leading-[1.08] text-gold-shimmer px-2">
+    <p data-cms="couple.fullNames" class="font-names text-[60px] leading-[1.08] text-gold-shimmer px-2">
       {couple.fullNames}
     </p>
-    <p class="mt-2 font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#9a7b49]">
+    <p data-cms="date.displayFull" class="mt-2 font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#9a7b49]">
       {date.displayFull}
     </p>
     <p class="mt-4 font-serif italic text-[18px] text-[#856e57]">
       ¡Gracias por ser parte de nuestra historia!
     </p>
 
-    <div class="mt-6 flex items-center justify-center gap-4">
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3.5">
       <a
         href="#inicio"
         class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#9a7b49] hover:text-[#6e5022] transition"
@@ -124,6 +124,13 @@ const { dressCode, adultsOnly, couple, date } = weddingConfig;
         class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#9a7b49] hover:text-[#6e5022] transition"
       >
         Enlaces por Familia
+      </a>
+      <span class="text-[#d6be93]">·</span>
+      <a
+        href="/admin"
+        class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#9a7b49] hover:text-[#6e5022] transition"
+      >
+        Admin
       </a>
     </div>
   </footer>

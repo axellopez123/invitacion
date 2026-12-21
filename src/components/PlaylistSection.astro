@@ -119,6 +119,7 @@ const { playlist, rsvp } = weddingConfig;
               ✦ Sugerir Canción
             </button>
             <a
+              data-cms="playlist.spotifyPlaylistUrl"
               href={playlist.spotifyPlaylistUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -169,6 +170,8 @@ const { playlist, rsvp } = weddingConfig;
 </section>
 
 <script>
+  import { apiRequest, type SongSuggestionApi } from '../lib/api';
+
   interface SongSuggestion {
     title: string;
     artist: string;
@@ -230,6 +233,26 @@ const { playlist, rsvp } = weddingConfig;
     }
 
     let songs = loadSongs();
+
+    async function loadSongsFromBackend() {
+      try {
+        const remote = await apiRequest<SongSuggestionApi[]>('/songs');
+        if (Array.isArray(remote) && remote.length > 0) {
+          songs = remote.map((s) => ({
+            title: s.title,
+            artist: s.artist,
+            suggestedBy: s.suggested_by,
+            artwork: s.artwork_url || undefined,
+          }));
+          saveSongs(songs);
+          renderQueue();
+        }
+      } catch {
+        // Fallback to localStorage / starter songs
+      }
+    }
+
+    loadSongsFromBackend();
 
     function stopPreview() {
       if (previewAudio) {
@@ -444,7 +467,7 @@ const { playlist, rsvp } = weddingConfig;
       debounceTimer = window.setTimeout(() => runSearch(q), 360);
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = titleInput.value.trim();
       const artist = artistInput.value.trim();
@@ -458,6 +481,26 @@ const { playlist, rsvp } = weddingConfig;
         artwork: selectedArtwork || undefined,
       };
 
+      const familySlug =
+        section.dataset.familySlug ||
+        new URLSearchParams(window.location.search).get('familia') ||
+        undefined;
+
+      try {
+        await apiRequest<SongSuggestionApi>('/songs', {
+          method: 'POST',
+          body: JSON.stringify({
+            title,
+            artist,
+            suggested_by: suggestedBy,
+            artwork_url: selectedArtwork || null,
+            family_slug: familySlug || null,
+          }),
+        });
+      } catch {
+        // Still keep locally if backend is offline
+      }
+
       songs = [entry, ...songs];
       saveSongs(songs);
       renderQueue();
@@ -465,8 +508,8 @@ const { playlist, rsvp } = weddingConfig;
 
       if (feedbackBox && feedbackMsg && waSendLink) {
         feedbackMsg.textContent = `¡Agregada "${title}"${artist ? ` de ${artist}` : ''}! Ya está lista para la pista.`;
-        const waText = `🎶 ¡Hola Alejandra y Axel! Soy ${suggestedBy} y sugiero esta canción para la playlist de la boda: "${title}"${artist ? ` — ${artist}` : ''}. ¡Nos va a hacer pararnos a bailar!`;
-        waSendLink.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(waText)}`;
+        const waText = `🎶 ¡Hola! Soy ${suggestedBy} y sugiero esta canción para la playlist de la boda: "${title}"${artist ? ` — ${artist}` : ''}. ¡Nos va a hacer pararnos a bailar!`;
+        waSendLink.href = `https://wa.me/${section.dataset.whatsapp || whatsapp}?text=${encodeURIComponent(waText)}`;
         feedbackBox.classList.remove('hidden');
       }
 

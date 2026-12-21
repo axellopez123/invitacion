@@ -79,11 +79,11 @@ export const weddingConfig = {
     deadlineIso: '2027-01-03T23:59:59-06:00',
   },
   music: {
-    // Coloca tu archivo MP3 en public/audio/nuestra-cancion.mp3 para reproducir "su canción"
-    // Si aún no existe el archivo, se reproduce una melodía romántica ambiental automáticamente
-    src: '/audio/nuestra-cancion.mp3',
-    title: 'Nuestra Canción',
-    artist: 'Alejandra & Axel',
+    // Sube tu MP3 completo desde /admin o colócalo en public/audio/a-sky-full-of-stars.mp3.
+    // Mientras tanto, reproduce automáticamente "A Sky Full of Stars" compatible con Safari y todos los navegadores.
+    src: '/audio/a-sky-full-of-stars.mp3',
+    title: 'A Sky Full of Stars',
+    artist: 'Coldplay',
   },
   playlist: {
     // Reemplaza por el enlace de tu playlist colaborativa en Spotify

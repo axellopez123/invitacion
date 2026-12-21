@@ -1,0 +1,13 @@
+---
+import WeddingExperience from '../components/WeddingExperience.astro';
+import { weddingConfig } from '../data/wedding';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title={`Invitación Personalizada — Boda de ${weddingConfig.couple.fullNames}`}
+  description={`Invitación digital personalizada con boletos de entrada y confirmación de asistencia para la boda de ${weddingConfig.couple.fullNames}.`}
+  lockScrollInitially={true}
+>
+  <WeddingExperience />
+</Layout>

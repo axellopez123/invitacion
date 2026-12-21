@@ -33,12 +33,13 @@ const { gifts } = weddingConfig;
       </svg>
     </div>
 
-    <p class="font-serif italic text-[18.5px] text-[#74604c] leading-relaxed max-w-[355px] mx-auto">
+    <p data-cms="gifts.intro" class="font-serif italic text-[18.5px] text-[#74604c] leading-relaxed max-w-[355px] mx-auto">
       {gifts.intro}
     </p>
 
     <!-- Store Registry Cards -->
     <div class="mt-7 space-y-4">
+      <div id="gifts-stores-list" class="space-y-4">
       {gifts.stores.map((store) => (
         <div class="relative rounded-[22px] border border-[#d8bc86]/80 bg-gradient-to-b from-[#fffdf9] to-[#f7efe2] p-5 sm:p-6 shadow-[0_18px_40px_-24px_rgba(128,96,46,0.28)]">
           <div class="pointer-events-none absolute inset-2 rounded-[16px] border border-[#e4cfa6]/55"></div>
@@ -77,36 +78,38 @@ const { gifts } = weddingConfig;
           </div>
         </div>
       ))}
+      </div>
 
       <!-- Lluvia de Sobres / Bank Transfer Card -->
       {gifts.envelopeShower.enabled && (
-        <div class="relative rounded-[22px] border border-[#d8bc86]/80 bg-gradient-to-b from-[#fffdf9] to-[#f7efe2] p-5 sm:p-6 shadow-[0_18px_40px_-24px_rgba(128,96,46,0.28)]">
+        <div id="gifts-envelope-card" class="relative rounded-[22px] border border-[#d8bc86]/80 bg-gradient-to-b from-[#fffdf9] to-[#f7efe2] p-5 sm:p-6 shadow-[0_18px_40px_-24px_rgba(128,96,46,0.28)]">
           <div class="pointer-events-none absolute inset-2 rounded-[16px] border border-[#e4cfa6]/55"></div>
 
           <div class="relative z-10 flex flex-col items-center">
             <p class="font-sans text-[10.5px] uppercase tracking-[0.22em] text-[#967642]">
               ✦ Otra Opción ✦
             </p>
-            <h3 class="mt-1.5 font-serif text-[25px] font-medium text-[#47372a] leading-tight">
+            <h3 data-cms="gifts.envelope.title" class="mt-1.5 font-serif text-[25px] font-medium text-[#47372a] leading-tight">
               {gifts.envelopeShower.title}
             </h3>
-            <p class="mt-1.5 font-serif text-[17px] text-[#7c6651] leading-relaxed">
+            <p data-cms="gifts.envelope.description" class="mt-1.5 font-serif text-[17px] text-[#7c6651] leading-relaxed">
               {gifts.envelopeShower.description}
             </p>
 
             <div class="mt-4 w-full rounded-2xl border border-[#e5d4b4]/85 bg-[#fffdf9] px-4 py-3.5 text-center space-y-1">
-              <p class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#9b7c4a]">
+              <p data-cms="gifts.envelope.bank" class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#9b7c4a]">
                 Banco {gifts.envelopeShower.bank}
               </p>
-              <p class="font-serif text-[17.5px] font-medium text-[#4a392b]">
+              <p data-cms="gifts.envelope.holder" class="font-serif text-[17.5px] font-medium text-[#4a392b]">
                 {gifts.envelopeShower.holder}
               </p>
-              <p class="font-mono text-[14px] tracking-wider text-[#7c5d2c] pt-0.5">
+              <p data-cms="gifts.envelope.clabe" class="font-mono text-[14px] tracking-wider text-[#7c5d2c] pt-0.5">
                 {gifts.envelopeShower.clabe}
               </p>
             </div>
 
             <button
+              id="gifts-copy-clabe-btn"
               type="button"
               class="copy-gift-btn btn-gold-outline mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 px-5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
               data-copy={gifts.envelopeShower.clabe.replace(/\s+/g, '')}
@@ -121,20 +124,20 @@ const { gifts } = weddingConfig;
 </section>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.copy-gift-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const value = btn.dataset.copy || '';
-      if (!value) return;
-      const original = btn.textContent;
-      try {
-        await navigator.clipboard.writeText(value);
-        btn.textContent = '¡Copiado! ✓';
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 1800);
-      } catch {
-        window.prompt('Copia este dato:', value);
-      }
-    });
+  document.getElementById('mesa-de-regalos')?.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.copy-gift-btn');
+    if (!btn) return;
+    const value = btn.dataset.copy || '';
+    if (!value) return;
+    const original = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+      btn.textContent = '¡Copiado! ✓';
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1800);
+    } catch {
+      window.prompt('Copia este dato:', value);
+    }
   });
 </script>
