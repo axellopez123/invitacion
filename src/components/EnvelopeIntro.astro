@@ -12,7 +12,7 @@ const { guest } = Astro.props;
 <div
   id="envelope-overlay"
   class="fixed inset-0 z-50 flex items-center justify-center bg-[#5d6b4c] select-none"
-  aria-label="Sobre de invitación de boda de Alejandra y Axel"
+  aria-label="Sobre de invitación de boda de Alejandra & Axel"
 >
   <div
     id="envelope-stage"
@@ -156,7 +156,7 @@ const { guest } = Astro.props;
           id="open-envelope-btn"
           type="button"
           class="wax-seal-photo group relative z-10 flex h-[142px] w-[142px] cursor-pointer items-center justify-center rounded-full hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b]"
-          aria-label="Toca el sello de lacre para abrir la invitación de Alejandra y Axel"
+          aria-label="Toca el sello de lacre para abrir la invitación de Alejandra & Axel"
         >
           <img
             src="/images/wax-seal.webp"
@@ -196,7 +196,7 @@ const { guest } = Astro.props;
             guest && 'hidden',
           ]}
         >
-          {weddingConfig.couple.fullNames}
+          {weddingConfig.couple.bride} <span class="amp text-[0.72em]">&amp;</span> {weddingConfig.couple.groom}
         </p>
 
         <p class="font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#faf0d6] drop-shadow-[0_1px_6px_rgba(32,42,24,0.45)] animate-pulse">

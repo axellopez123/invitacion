@@ -959,25 +959,6 @@ export function initAdminPanel() {
       .join('');
   }
 
-  function renderSwatchesEditor() {
-    const wrap = document.getElementById('cms-swatches-editor');
-    if (!wrap) return;
-    const swatches: Array<Record<string, string>> = Array.isArray(settingsConfig.dressCode?.swatches)
-      ? settingsConfig.dressCode.swatches
-      : [];
-
-    wrap.innerHTML = swatches
-      .map(
-        (sw, idx) => `
-        <div class="swatch-editor-row flex items-center gap-2 rounded-xl border border-[#ead9ba] bg-[#fbf7ee] p-2">
-          <input data-sw="hex" type="color" value="${esc(sw.hex || '#E5D3B3')}" class="h-9 w-10 cursor-pointer rounded-lg border border-[#dcc292] bg-transparent p-0.5" />
-          <input data-sw="name" type="text" value="${esc(sw.name)}" placeholder="Nombre color" class="cms-input flex-1" />
-          <button type="button" data-remove-swatch="${idx}" class="cursor-pointer rounded-lg border border-[#dfb1ab] bg-[#fdf5f3] px-2.5 py-2 font-sans text-[10px] text-[#9b3f33]">✕</button>
-        </div>`
-      )
-      .join('');
-  }
-
   function syncDynamicEditorsIntoConfig() {
     const tlRows = Array.from(document.querySelectorAll<HTMLElement>('.timeline-editor-row'));
     if (tlRows.length > 0) {
@@ -998,13 +979,6 @@ export function initAdminPanel() {
       url: (row.querySelector('[data-st="url"]') as HTMLInputElement).value.trim(),
       buttonLabel: (row.querySelector('[data-st="buttonLabel"]') as HTMLInputElement).value.trim() || 'Ver Mesa',
     }));
-
-    const swRows = Array.from(document.querySelectorAll<HTMLElement>('.swatch-editor-row'));
-    settingsConfig.dressCode = settingsConfig.dressCode || {};
-    settingsConfig.dressCode.swatches = swRows.map((row) => ({
-      hex: (row.querySelector('[data-sw="hex"]') as HTMLInputElement).value,
-      name: (row.querySelector('[data-sw="name"]') as HTMLInputElement).value.trim(),
-    }));
   }
 
   function populateCmsForm() {
@@ -1019,7 +993,6 @@ export function initAdminPanel() {
     });
     renderTimelineEditor();
     renderStoresEditor();
-    renderSwatchesEditor();
     renderMusicSection();
   }
 
@@ -1058,22 +1031,6 @@ export function initAdminPanel() {
     syncDynamicEditorsIntoConfig();
     settingsConfig.gifts.stores.splice(Number(btn.dataset.removeStore), 1);
     renderStoresEditor();
-  });
-
-  document.getElementById('cms-add-swatch-btn')?.addEventListener('click', () => {
-    syncDynamicEditorsIntoConfig();
-    settingsConfig.dressCode = settingsConfig.dressCode || {};
-    settingsConfig.dressCode.swatches = settingsConfig.dressCode.swatches || [];
-    settingsConfig.dressCode.swatches.push({ name: 'Nuevo tono', hex: '#D8C3A5' });
-    renderSwatchesEditor();
-  });
-
-  document.getElementById('cms-swatches-editor')?.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-remove-swatch]');
-    if (!btn) return;
-    syncDynamicEditorsIntoConfig();
-    settingsConfig.dressCode.swatches.splice(Number(btn.dataset.removeSwatch), 1);
-    renderSwatchesEditor();
   });
 
   document.getElementById('cms-full-form')?.addEventListener('submit', async (e) => {

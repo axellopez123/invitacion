@@ -80,6 +80,12 @@
 }
 
 /* Champagne Gold Metallic Foil Typography */
+.amp {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
 .text-gold-foil {
   background: linear-gradient(
     135deg,
@@ -364,8 +370,105 @@
 }
 
 /* Performance: promote parallax layers only on transform */
-[data-parallax] {
+[data-parallax],
+[data-depth-plane] {
   will-change: transform;
+}
+
+/* ========================================================================= */
+/* HAUTE-COUTURE EDITORIAL VFX & 2.5D DEPTH ACCENTS                          */
+/* ========================================================================= */
+
+/* Top ultra-fine champagne-gold scroll progress silk ribbon */
+.scroll-progress-thread {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: left center;
+  width: 100%;
+  max-width: 480px;
+  height: 2px;
+  z-index: 48;
+  pointer-events: none;
+  background: linear-gradient(90deg, #b68c44 0%, #f1d99c 50%, #c6a05b 100%);
+  box-shadow: 0 0 10px rgba(228, 194, 118, 0.72);
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .scroll-progress-thread {
+    max-width: 540px;
+  }
+}
+
+/* Couture luxury specular sheen sweep across focal cards (pure transform GPU) */
+.couture-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.couture-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    rgba(255, 246, 218, 0.42) 48%,
+    rgba(232, 198, 125, 0.18) 54%,
+    transparent 68%
+  );
+  transform: translate3d(-135%, 0, 0);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.couture-sheen.sheen-active::after,
+.couture-sheen:hover::after {
+  transform: translate3d(135%, 0, 0);
+}
+
+/* Minimal translucent couture corner chrome (revealed only after scrolling past hero) */
+.couture-corner-nav {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  z-index: 44;
+  padding: max(0.85rem, env(safe-area-inset-top)) 1rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (min-width: 768px) {
+  .couture-corner-nav {
+    max-width: 540px;
+  }
+}
+
+.couture-corner-nav > * {
+  pointer-events: auto;
+}
+
+/* Editorial hairlines that draw smoothly from center */
+.couture-hairline {
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* Gallery editorial frame subtle 3D depth lift */
+.editorial-photo-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, clip-path;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -378,5 +481,9 @@
   .vinyl-disc,
   .is-playing .eq-bar {
     animation: none !important;
+  }
+
+  .couture-sheen::after {
+    display: none !important;
   }
 }

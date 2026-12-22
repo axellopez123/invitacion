@@ -21,7 +21,7 @@ const { date, couple, venue } = weddingConfig;
 
     <!-- Unified Minimalist Date & Live Countdown Card -->
     <div
-      class="relative mt-6 rounded-[2px] border border-[#d6b77c]/85 bg-[#fffdf9]/92 px-5 sm:px-7 py-8 backdrop-blur-[2px] shadow-[0_22px_50px_-28px_rgba(128,96,46,0.28)]"
+      class="couture-sheen couture-stagger-group relative mt-6 rounded-[2px] border border-[#d6b77c]/85 bg-[#fffdf9]/92 px-5 sm:px-7 py-8 backdrop-blur-[2px] shadow-[0_22px_50px_-28px_rgba(128,96,46,0.28)]"
     >
       <!-- Recessed Fine Inner Hairline Border -->
       <div
@@ -76,7 +76,7 @@ const { date, couple, venue } = weddingConfig;
         </p>
 
         <div class="mt-4 flex items-start justify-center gap-1.5 sm:gap-3">
-          <div class="flex flex-col items-center min-w-[62px]">
+          <div class="couture-stagger-item flex flex-col items-center min-w-[62px]">
             <span
               id="cd-days"
               class="font-serif text-[40px] sm:text-[46px] font-normal text-[#8f6a2e] leading-none tabular-nums"
@@ -90,7 +90,7 @@ const { date, couple, venue } = weddingConfig;
 
           <span class="font-serif text-[32px] text-[#d2b174] leading-none pt-0.5">:</span>
 
-          <div class="flex flex-col items-center min-w-[54px]">
+          <div class="couture-stagger-item flex flex-col items-center min-w-[54px]">
             <span
               id="cd-hours"
               class="font-serif text-[40px] sm:text-[46px] font-normal text-[#8f6a2e] leading-none tabular-nums"
@@ -104,7 +104,7 @@ const { date, couple, venue } = weddingConfig;
 
           <span class="font-serif text-[32px] text-[#d2b174] leading-none pt-0.5">:</span>
 
-          <div class="flex flex-col items-center min-w-[54px]">
+          <div class="couture-stagger-item flex flex-col items-center min-w-[54px]">
             <span
               id="cd-minutes"
               class="font-serif text-[40px] sm:text-[46px] font-normal text-[#8f6a2e] leading-none tabular-nums"
@@ -118,7 +118,7 @@ const { date, couple, venue } = weddingConfig;
 
           <span class="font-serif text-[32px] text-[#d2b174] leading-none pt-0.5">:</span>
 
-          <div class="flex flex-col items-center min-w-[54px]">
+          <div class="couture-stagger-item flex flex-col items-center min-w-[54px]">
             <span
               id="cd-seconds"
               class="font-serif text-[40px] sm:text-[46px] font-normal text-[#8f6a2e] leading-none tabular-nums"
@@ -132,7 +132,7 @@ const { date, couple, venue } = weddingConfig;
         </div>
 
         <p id="cd-status" class="hidden mt-4 font-serif italic text-[20px] text-[#8d6b34]">
-          ¡Hoy celebramos el amor de Alejandra &amp; Axel!
+          ¡Hoy celebramos el amor de <span data-cms="couple.fullNames" class="font-names not-italic text-[28px] text-gold-foil">{couple.bride} <span class="amp text-[0.72em]">&amp;</span> {couple.groom}</span>!
         </p>
 
         <div class="mt-6 flex justify-center">

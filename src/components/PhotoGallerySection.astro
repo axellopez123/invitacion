@@ -17,20 +17,20 @@ const photos = weddingConfig.gallery;
     </p>
   </div>
 
-  <!-- Editorial Asymmetric 2-Column Parallax Photo Grid -->
+  <!-- Editorial Asymmetric 2-Column 2.5D Parallax Photo Grid -->
   <div class="mx-auto max-w-[440px] grid grid-cols-2 gap-4 items-start">
     {photos.map((photo, index) => (
       <figure
         class:list={[
           'group relative',
-          index % 2 === 1 ? 'mt-8' : 'mt-0',
+          index % 2 === 1 ? 'mt-9' : 'mt-0',
         ]}
         data-parallax={String(photo.parallaxSpeed)}
       >
         <button
           type="button"
           class:list={[
-            'gallery-trigger relative block w-full overflow-hidden border border-[#dec494]/70 bg-[#f4ece0] shadow-[0_18px_36px_-20px_rgba(104,78,42,0.42)] transition-transform duration-500 hover:scale-[1.015] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b] cursor-pointer',
+            'gallery-trigger editorial-photo-card couture-sheen relative block w-full overflow-hidden border border-[#dec494]/75 bg-[#f4ece0] shadow-[0_20px_42px_-20px_rgba(104,78,42,0.46)] transition-transform duration-500 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b] cursor-pointer',
             photo.aspect === 'arch' ? 'arch-photo' : 'rounded-2xl',
           ]}
           data-gallery-index={String(index)}
@@ -45,12 +45,12 @@ const photos = weddingConfig.gallery;
               alt={photo.alt}
               loading="lazy"
               decoding="async"
-              class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              class="editorial-photo-img h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           </div>
           <!-- Soft warm editorial sheen on bottom -->
           <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3a2c1e]/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-center pb-2.5"
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#2a1f15]/55 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-center pb-2.5"
           >
             <span class="font-sans text-[9px] uppercase tracking-[0.22em] text-[#fffaf0]">
               Ampliar ✦
@@ -65,10 +65,10 @@ const photos = weddingConfig.gallery;
     ))}
   </div>
 
-  <!-- Fullscreen Mobile-Optimized Lightbox -->
+  <!-- Fullscreen Mobile-Optimized GSAP & Touch-Swipe Lightbox -->
   <div
     id="gallery-lightbox"
-    class="fixed inset-0 z-[70] hidden items-center justify-center bg-[#231b14]/92 backdrop-blur-md p-4"
+    class="fixed inset-0 z-[70] hidden items-center justify-center bg-[#1c150f]/92 backdrop-blur-md p-4"
     role="dialog"
     aria-modal="true"
     aria-label="Visor de fotografía"
@@ -91,7 +91,7 @@ const photos = weddingConfig.gallery;
       ‹
     </button>
 
-    <div class="flex max-h-[86svh] max-w-[460px] flex-col items-center">
+    <div id="lightbox-stage" class="flex max-h-[86svh] max-w-[460px] flex-col items-center">
       <img
         id="lightbox-img"
         src=""
@@ -117,8 +117,11 @@ const photos = weddingConfig.gallery;
 </section>
 
 <script>
+  import gsap from 'gsap';
+
   const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-trigger'));
   const lightbox = document.getElementById('gallery-lightbox');
+  const stageEl = document.getElementById('lightbox-stage');
   const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
   const captionEl = document.getElementById('lightbox-caption');
   const closeBtn = document.getElementById('lightbox-close');
@@ -126,29 +129,67 @@ const photos = weddingConfig.gallery;
   const nextBtn = document.getElementById('lightbox-next');
 
   let currentIdx = 0;
+  let touchStartX = 0;
 
-  function showPhoto(index: number) {
+  function showPhoto(index: number, direction = 0) {
     if (!triggers.length || !imgEl || !captionEl) return;
     currentIdx = (index + triggers.length) % triggers.length;
     const item = triggers[currentIdx];
-    imgEl.src = item.dataset.gallerySrc || '';
-    imgEl.alt = item.dataset.galleryAlt || '';
-    captionEl.textContent = item.dataset.galleryCaption || '';
+
+    const applyNext = () => {
+      imgEl.src = item.dataset.gallerySrc || '';
+      imgEl.alt = item.dataset.galleryAlt || '';
+      captionEl.textContent = item.dataset.galleryCaption || '';
+      if (direction !== 0 && stageEl) {
+        gsap.fromTo(
+          stageEl,
+          { autoAlpha: 0, x: direction * 26, scale: 0.97 },
+          { autoAlpha: 1, x: 0, scale: 1, duration: 0.34, ease: 'power2.out', clearProps: 'transform' }
+        );
+      }
+    };
+
+    if (direction !== 0 && stageEl) {
+      gsap.to(stageEl, {
+        autoAlpha: 0,
+        x: -direction * 20,
+        duration: 0.16,
+        ease: 'power1.in',
+        onComplete: applyNext,
+      });
+    } else {
+      applyNext();
+    }
   }
 
   function openLightbox(index: number) {
-    if (!lightbox) return;
-    showPhoto(index);
+    if (!lightbox || !stageEl) return;
+    showPhoto(index, 0);
     lightbox.classList.remove('hidden');
     lightbox.classList.add('flex');
     document.body.style.overflow = 'hidden';
+
+    gsap.fromTo(lightbox, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power2.out' });
+    gsap.fromTo(
+      stageEl,
+      { autoAlpha: 0, scale: 0.92, y: 16 },
+      { autoAlpha: 1, scale: 1, y: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' }
+    );
   }
 
   function closeLightbox() {
-    if (!lightbox) return;
-    lightbox.classList.add('hidden');
-    lightbox.classList.remove('flex');
-    document.body.style.overflow = '';
+    if (!lightbox || !stageEl) return;
+    gsap.to(stageEl, { autoAlpha: 0, scale: 0.94, y: 10, duration: 0.2, ease: 'power2.in' });
+    gsap.to(lightbox, {
+      opacity: 0,
+      duration: 0.24,
+      ease: 'power2.in',
+      onComplete: () => {
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+      },
+    });
   }
 
   triggers.forEach((btn) => {
@@ -158,8 +199,21 @@ const photos = weddingConfig.gallery;
   });
 
   closeBtn?.addEventListener('click', closeLightbox);
-  prevBtn?.addEventListener('click', () => showPhoto(currentIdx - 1));
-  nextBtn?.addEventListener('click', () => showPhoto(currentIdx + 1));
+  prevBtn?.addEventListener('click', () => showPhoto(currentIdx - 1, -1));
+  nextBtn?.addEventListener('click', () => showPhoto(currentIdx + 1, 1));
+
+  // Mobile touch swipe navigation inside lightbox
+  lightbox?.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0]?.clientX || 0;
+  }, { passive: true });
+
+  lightbox?.addEventListener('touchend', (e) => {
+    const endX = e.changedTouches[0]?.clientX || 0;
+    const delta = endX - touchStartX;
+    if (Math.abs(delta) > 48) {
+      showPhoto(currentIdx + (delta < 0 ? 1 : -1), delta < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 
   lightbox?.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
@@ -168,7 +222,7 @@ const photos = weddingConfig.gallery;
   window.addEventListener('keydown', (e) => {
     if (!lightbox || lightbox.classList.contains('hidden')) return;
     if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') showPhoto(currentIdx - 1);
-    if (e.key === 'ArrowRight') showPhoto(currentIdx + 1);
+    if (e.key === 'ArrowLeft') showPhoto(currentIdx - 1, -1);
+    if (e.key === 'ArrowRight') showPhoto(currentIdx + 1, 1);
   });
 </script>

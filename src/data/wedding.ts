@@ -204,16 +204,8 @@ export const weddingConfig = {
   dressCode: {
     style: 'Etiqueta Formal / Jardín Elegante',
     description:
-      'Nos encantará verlos lucir tonos suaves, cálidos y atemporales en armonía con el atardecer.',
-    note: 'Con mucho cariño, te pedimos reservar el color blanco y marfil puro exclusivamente para la novia.',
-    swatches: [
-      { name: 'Champagne', hex: '#E5D3B3' },
-      { name: 'Arena', hex: '#D6C2A8' },
-      { name: 'Salvia', hex: '#B9C4B1' },
-      { name: 'Rosa Polvo', hex: '#E4C7C3' },
-      { name: 'Lavanda Suave', hex: '#CFC7D8' },
-      { name: 'Dorado Viejo', hex: '#C6A66B' },
-    ],
+      'Nos encantará verlos lucir elegantes y cómodos para disfrutar juntos de una velada inolvidable.',
+    note: 'Con mucho cariño, te recordamos que los colores claros (blanco, marfil, beige y tonos muy claros) son exclusivos para la novia.',
   },
   adultsOnly: {
     enabled: true,

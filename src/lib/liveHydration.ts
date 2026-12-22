@@ -56,8 +56,20 @@ export function applyWeddingSettingsToDom(cfg: Record<string, any>) {
       [cfg.couple.bride, cfg.couple.groom].filter(Boolean).join(' & ');
     setText('[data-cms="couple.bride"]', cfg.couple.bride);
     setText('[data-cms="couple.groom"]', cfg.couple.groom);
-    setText('[data-cms="couple.fullNames"]', fullNames);
-    setText('[data-cms="couple.monogram"]', cfg.couple.monogram);
+
+    // Format '&' consistently with the classic editorial ampersand glyph (.amp)
+    const formatAmpHtml = (val: string) =>
+      escapeHtml(val).replace(/\s*&amp;\s*/g, ' <span class="amp text-[0.72em]">&amp;</span> ');
+
+    document.querySelectorAll<HTMLElement>('[data-cms="couple.fullNames"]').forEach((el) => {
+      el.innerHTML = formatAmpHtml(fullNames);
+    });
+    if (cfg.couple.monogram) {
+      document.querySelectorAll<HTMLElement>('[data-cms="couple.monogram"]').forEach((el) => {
+        el.innerHTML = formatAmpHtml(String(cfg.couple.monogram));
+      });
+    }
+
     setText('[data-cms="couple.brideParents.mother"]', cfg.couple.brideParents?.mother);
     setText('[data-cms="couple.brideParents.father"]', cfg.couple.brideParents?.father);
     setText('[data-cms="couple.groomParents.mother"]', cfg.couple.groomParents?.mother);
@@ -162,8 +174,8 @@ export function applyWeddingSettingsToDom(cfg: Record<string, any>) {
         .map((ev: any, idx: number) => {
           const isEven = idx % 2 === 0;
           return `
-            <div class="timeline-item relative grid grid-cols-2 items-center gap-6">
-              <span class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#d6b77d] bg-[#fbf8f3] shadow-xs" aria-hidden="true">
+            <div class="timeline-item relative grid grid-cols-2 items-center gap-6" data-side="${isEven ? 'even' : 'odd'}">
+              <span class="timeline-node pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#d6b77d] bg-[#fbf8f3] shadow-xs" aria-hidden="true">
                 <span class="h-2 w-2 rotate-45 bg-[#c6a05b]"></span>
               </span>
               <div class="flex justify-center ${isEven ? 'order-1 pr-3' : 'order-2 pl-3'}">
@@ -238,18 +250,6 @@ export function applyWeddingSettingsToDom(cfg: Record<string, any>) {
     setText('[data-cms="dressCode.style"]', cfg.dressCode.style);
     setText('[data-cms="dressCode.description"]', cfg.dressCode.description);
     setText('[data-cms="dressCode.note"]', cfg.dressCode.note);
-    const swatchesEl = document.getElementById('dress-swatches-list');
-    if (swatchesEl && Array.isArray(cfg.dressCode.swatches)) {
-      swatchesEl.innerHTML = cfg.dressCode.swatches
-        .map(
-          (sw: any) => `
-          <div class="flex flex-col items-center gap-1.5">
-            <span class="h-10 w-10 rounded-full border border-[#d7be8f]/75 shadow-[inset_0_2px_4px_rgba(255,255,255,0.6),0_4px_10px_-4px_rgba(120,90,48,0.28)]" style="background-color: ${escapeHtml(String(sw.hex || '#E5D3B3'))};" title="${escapeHtml(String(sw.name || ''))}"></span>
-            <span class="font-sans text-[10px] uppercase tracking-[0.12em] text-[#8d7458]">${escapeHtml(String(sw.name || ''))}</span>
-          </div>`
-        )
-        .join('');
-    }
   }
 
   // 10. Music Player
@@ -263,6 +263,7 @@ export function applyWeddingSettingsToDom(cfg: Record<string, any>) {
     }
   }
 
+  (window as unknown as { __WEDDING_SETTINGS__?: Record<string, any> }).__WEDDING_SETTINGS__ = cfg;
   window.dispatchEvent(new CustomEvent('wedding:settings-loaded', { detail: cfg }));
 }
 

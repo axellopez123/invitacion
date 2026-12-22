@@ -11,100 +11,130 @@ const { guest } = Astro.props;
 
 <section
   id="inicio"
-  class="relative min-h-[100svh] w-full overflow-hidden flex flex-col items-center justify-between pt-5 pb-7 px-5 bg-[#161412]"
+  class="relative min-h-[100svh] w-full overflow-hidden flex flex-col items-center justify-between pt-6 pb-8 px-5 bg-[#161412]"
 >
-  <!-- Layer 1 (Full-Screen Background with Gentle Parallax, minimal zoom so full portrait shows cleanly) -->
+  <!-- PLANE 1 (z-scene): Full-Bleed Overscanned Hero Plate with Dolly-Zoom & Depth Pan -->
   <div
-    class="pointer-events-none absolute -inset-y-4 inset-x-0 z-0"
-    data-parallax="-18"
+    class="pointer-events-none absolute -inset-y-8 -inset-x-3 z-0"
+    data-depth-plane="scene"
     style="mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);"
   >
     <img
+      id="hero-scene-img"
       src={weddingConfig.hero.image}
       alt="Alejandra y Axel comprometidos bajo las estrellas"
       data-cms="hero.image"
-      class="h-full w-full object-cover object-[44%_bottom]"
+      class="h-full w-full object-cover object-[44%_bottom] scale-[1.12]"
       fetchpriority="high"
       decoding="async"
     />
-    <!-- Cinematic twilight gradient: crisp contrast for gold calligraphy in the night sky without washing out the couple -->
+    <!-- Cinematic twilight contrast grading + warm volumetric gold key-light -->
     <div
       class="absolute inset-0"
-      style="background: linear-gradient(180deg, rgba(16,13,10,0.68) 0%, rgba(16,13,10,0.38) 25%, rgba(16,13,10,0.06) 48%, rgba(16,13,10,0.12) 80%, rgba(16,13,10,0.48) 100%);"
+      style="background: radial-gradient(ellipse 85% 42% at 50% 18%, rgba(236, 198, 120, 0.14) 0%, transparent 72%), linear-gradient(180deg, rgba(14,11,8,0.72) 0%, rgba(16,13,10,0.38) 26%, rgba(16,13,10,0.05) 50%, rgba(16,13,10,0.14) 80%, rgba(16,13,10,0.52) 100%);"
     >
     </div>
   </div>
 
-  <!-- Layer 2 (Mid Parallax): Minimalist Champagne-Gold Corner Brackets -->
+  <!-- PLANE 2 (z-mid): Editorial Monumental Typography & Fine Couture Date Ribbon -->
   <div
-    class="pointer-events-none absolute inset-x-4 top-4 bottom-6 z-10"
-    data-parallax="8"
-    aria-hidden="true"
+    class="relative z-20 flex flex-col items-center text-center mt-2 px-4 max-w-[390px]"
+    data-depth-plane="mid"
   >
-    <span class="absolute top-0 left-0 h-11 w-11 border-t-[1.5px] border-l-[1.5px] border-[#e7ca8d]/85">
-      <span class="absolute top-1.5 left-1.5 h-5 w-5 border-t border-l border-[#e7ca8d]/45"></span>
-    </span>
-    <span class="absolute top-0 right-0 h-11 w-11 border-t-[1.5px] border-r-[1.5px] border-[#e7ca8d]/85">
-      <span class="absolute top-1.5 right-1.5 h-5 w-5 border-t border-r border-[#e7ca8d]/45"></span>
-    </span>
-    <span class="absolute bottom-0 left-0 h-11 w-11 border-b-[1.5px] border-l-[1.5px] border-[#e7ca8d]/80">
-      <span class="absolute bottom-1.5 left-1.5 h-5 w-5 border-b border-l border-[#e7ca8d]/40"></span>
-    </span>
-    <span class="absolute bottom-0 right-0 h-11 w-11 border-b-[1.5px] border-r-[1.5px] border-[#e7ca8d]/80">
-      <span class="absolute bottom-1.5 right-1.5 h-5 w-5 border-b border-r border-[#e7ca8d]/40"></span>
-    </span>
-  </div>
-
-  <!-- Layer 3 (Foreground Content): Elevated Names & Quote in Upper Night Sky -->
-  <div class="relative z-20 flex flex-col items-center text-center mt-1 px-4 max-w-[380px]">
     <div
       id="hero-guest-badge"
       class:list={[
-        'hero-reveal mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#e6ca8e]/65 bg-[#1c1510]/65 px-4 py-1.5 backdrop-blur-md shadow-md',
+        'hero-reveal mb-3 inline-flex items-center gap-2 rounded-full border border-[#e6ca8e]/70 bg-[#1c1510]/68 px-4 py-1.5 backdrop-blur-md shadow-[0_8px_24px_rgba(12,8,4,0.45)]',
         !guest && 'hidden',
       ]}
     >
-      <span class="text-[#ebd093] text-[11px]">✦</span>
-      <span id="hero-guest-badge-text" class="font-sans text-[11px] uppercase tracking-[0.2em] text-[#f7e7c2]">
+      <span class="text-[#ebd093] text-[10px]">✦</span>
+      <span id="hero-guest-badge-text" class="font-sans text-[10.5px] uppercase tracking-[0.22em] text-[#f7e7c2]">
         {guest ? `${guest.familyName} · ${guest.tickets} ${guest.tickets === 1 ? 'Boleto' : 'Boletos'}` : ''}
       </span>
-      <span class="text-[#ebd093] text-[11px]">✦</span>
+      <span class="text-[#ebd093] text-[10px]">✦</span>
+    </div>
+
+    <!-- Subtle Fashion-Editorial Date & Edition Line -->
+    <div class="hero-reveal mb-1.5 flex items-center gap-2.5 text-[#ebd29a]/90">
+      <span class="couture-hairline h-px w-7 bg-gradient-to-r from-transparent to-[#e8ca8a]"></span>
+      <span class="font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-[#f5e1b6] drop-shadow-[0_2px_8px_rgba(12,8,4,0.85)]">
+        <span data-cms="date.day">{weddingConfig.date.day}</span> · <span data-cms="date.month">{weddingConfig.date.month}</span> · <span data-cms="date.year">{weddingConfig.date.year}</span>
+      </span>
+      <span class="couture-hairline h-px w-7 bg-gradient-to-l from-transparent to-[#e8ca8a]"></span>
     </div>
 
     <h1 class="hero-reveal flex flex-col items-center leading-none">
       <span
         data-cms="couple.bride"
-        class="font-names text-[68px] sm:text-[78px] leading-[1.02] bg-gradient-to-b from-[#fff7e0] via-[#eed293] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(14,10,7,0.88)] px-3"
+        class="font-names text-[70px] sm:text-[82px] leading-[1.01] bg-gradient-to-b from-[#fff9e8] via-[#f0d598] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_6px_22px_rgba(14,10,7,0.92)] px-3"
       >
         {weddingConfig.couple.bride}
       </span>
-      <span class="font-serif italic text-[26px] text-[#efd59a] drop-shadow-[0_2px_10px_rgba(14,10,7,0.88)] -my-2">
+      <span
+        class="amp text-[32px] sm:text-[38px] leading-none bg-gradient-to-b from-[#fff9e8] via-[#f0d598] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(14,10,7,0.9)] -my-1 px-2"
+      >
         &amp;
       </span>
       <span
         data-cms="couple.groom"
-        class="font-names text-[68px] sm:text-[78px] leading-[1.02] bg-gradient-to-b from-[#fff7e0] via-[#eed293] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(14,10,7,0.88)] px-3"
+        class="font-names text-[70px] sm:text-[82px] leading-[1.01] bg-gradient-to-b from-[#fff9e8] via-[#f0d598] to-[#cfa353] bg-clip-text text-transparent drop-shadow-[0_6px_22px_rgba(14,10,7,0.92)] px-3"
       >
         {weddingConfig.couple.groom}
       </span>
     </h1>
 
-    <p data-cms="hero.quote" class="hero-reveal mt-2 font-serif italic text-[18.5px] sm:text-[20px] text-[#f9f1e2] drop-shadow-[0_2px_12px_rgba(14,10,7,0.92)] leading-snug max-w-[325px]">
+    <p
+      data-cms="hero.quote"
+      class="hero-reveal mt-2.5 font-serif italic text-[18.5px] sm:text-[20px] text-[#faf3e5] drop-shadow-[0_2px_12px_rgba(14,10,7,0.94)] leading-snug max-w-[330px]"
+    >
       {weddingConfig.hero.quote}
     </p>
   </div>
 
-  <!-- Bottom Scroll Cue -->
-  <a
-    href="#la-fecha"
-    class="hero-reveal relative z-20 flex flex-col items-center gap-1.5 text-[#fbf4e4] pb-2 focus:outline-none"
-    aria-label="Deslizar hacia abajo"
+  <!-- PLANE 3 (z-near): Near-Lens Architectural Gold Frame & Soft Bokeh Light Accents -->
+  <div
+    class="pointer-events-none absolute inset-x-3.5 top-3.5 bottom-5 z-10"
+    data-depth-plane="near"
+    aria-hidden="true"
   >
-    <span class="font-serif italic text-[18px] tracking-wide border border-[#e6ca8e]/50 bg-[#1c1510]/60 px-4 py-1 rounded-full backdrop-blur-md shadow-md">
-      Desliza hacia abajo
+    <!-- Double architectural corner hairlines -->
+    <span class="hero-frame-corner absolute top-0 left-0 h-12 w-12 border-t-[1.5px] border-l-[1.5px] border-[#e9cd91]/85">
+      <span class="absolute top-1.5 left-1.5 h-5 w-5 border-t border-l border-[#e9cd91]/45"></span>
+    </span>
+    <span class="hero-frame-corner absolute top-0 right-0 h-12 w-12 border-t-[1.5px] border-r-[1.5px] border-[#e9cd91]/85">
+      <span class="absolute top-1.5 right-1.5 h-5 w-5 border-t border-r border-[#e9cd91]/45"></span>
+    </span>
+    <span class="hero-frame-corner absolute bottom-0 left-0 h-12 w-12 border-b-[1.5px] border-l-[1.5px] border-[#e9cd91]/80">
+      <span class="absolute bottom-1.5 left-1.5 h-5 w-5 border-b border-l border-[#e9cd91]/40"></span>
+    </span>
+    <span class="hero-frame-corner absolute bottom-0 right-0 h-12 w-12 border-b-[1.5px] border-r-[1.5px] border-[#e9cd91]/80">
+      <span class="absolute bottom-1.5 right-1.5 h-5 w-5 border-b border-r border-[#e9cd91]/40"></span>
+    </span>
+
+    <!-- Subtle near-lens warm champagne optical bokeh flares along outer margins -->
+    <span
+      class="absolute -left-8 top-[34%] h-28 w-28 rounded-full opacity-35"
+      style="background: radial-gradient(circle, rgba(247,219,148,0.65) 0%, rgba(214,170,84,0.16) 48%, transparent 72%);"
+    ></span>
+    <span
+      class="absolute -right-10 bottom-[26%] h-36 w-36 rounded-full opacity-30"
+      style="background: radial-gradient(circle, rgba(247,219,148,0.58) 0%, rgba(214,170,84,0.14) 50%, transparent 72%);"
+    ></span>
+  </div>
+
+  <!-- Minimal Bottom Gesture Cue (fades cleanly on initial scroll) -->
+  <a
+    id="hero-scroll-cue"
+    href="#la-fecha"
+    class="hero-reveal relative z-20 flex flex-col items-center gap-1.5 text-[#fbf4e4] pb-1 focus:outline-none"
+    aria-label="Ir a la fecha del evento"
+  >
+    <span class="font-sans text-[10px] uppercase tracking-[0.26em] border border-[#e6ca8e]/55 bg-[#1c1510]/60 px-4 py-1.5 rounded-full backdrop-blur-md shadow-md">
+      Descubrir
     </span>
     <svg
-      class="w-5 h-5 text-[#f0d598] drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] animate-float-slow"
+      class="w-4 h-4 text-[#f0d598] drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] animate-float-slow"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

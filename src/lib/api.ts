@@ -1,3 +1,4 @@
+export const DEFAULT_PRODUCTION_API_ORIGIN = 'https://api.aleyaxel.life';
 export const ENV_API_ORIGIN =
   (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '') || '';
 
@@ -9,7 +10,7 @@ const TOKEN_STORAGE_KEY = 'boda_aa_admin_token';
  * 1. Explicit override saved in localStorage (optional from /admin)
  * 2. PUBLIC_API_URL build-time env var
  * 3. In local Astro dev (localhost:4321), points to http://localhost:8000
- * 4. In production (e.g. https://aleyaxel.life), uses same-origin '' so Nginx proxies /api/v1 -> invitacion-back:8004
+ * 4. In production (https://aleyaxel.life), points to https://api.aleyaxel.life
  */
 export function getApiOrigin(): string {
   if (typeof window !== 'undefined') {
@@ -31,15 +32,15 @@ export function getApiOrigin(): string {
     if ((host === 'localhost' || host === '127.0.0.1') && port === '4321') {
       return 'http://localhost:8000';
     }
-    return '';
+    return DEFAULT_PRODUCTION_API_ORIGIN;
   }
-  return ENV_API_ORIGIN;
+  return ENV_API_ORIGIN || DEFAULT_PRODUCTION_API_ORIGIN;
 }
 
 export function setApiOrigin(origin: string): void {
   const clean = origin.trim().replace(/\/+$/, '');
   try {
-    if (!clean || clean === ENV_API_ORIGIN) {
+    if (!clean || clean === (ENV_API_ORIGIN || DEFAULT_PRODUCTION_API_ORIGIN)) {
       localStorage.removeItem(API_ORIGIN_STORAGE_KEY);
     } else {
       localStorage.setItem(API_ORIGIN_STORAGE_KEY, clean);
@@ -183,7 +184,10 @@ export interface PublicFamilySummaryApi {
   slug: string;
   family_name: string;
   assigned_tickets: number;
+  confirmed_tickets: number;
   rsvp_status: 'pending' | 'confirmed' | 'partial' | 'declined';
+  members?: FamilyMemberApi[];
+  member_names?: string[];
 }
 
 export interface FamilyAdminApi {

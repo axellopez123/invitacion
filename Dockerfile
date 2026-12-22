@@ -8,8 +8,8 @@ RUN npm ci
 
 COPY . .
 
-# Dejar vacío usa el mismo dominio (/api/v1) a través del proxy interno de Nginx
-ARG PUBLIC_API_URL=""
+# URL pública del backend FastAPI
+ARG PUBLIC_API_URL="https://api.aleyaxel.life"
 ENV PUBLIC_API_URL=${PUBLIC_API_URL}
 
 RUN npm run build

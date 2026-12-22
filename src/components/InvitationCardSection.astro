@@ -1,5 +1,5 @@
 ---
-import { getAllGuests, type GuestFamily } from '../data/guests';
+import type { GuestFamily } from '../data/guests';
 import { weddingConfig } from '../data/wedding';
 
 interface Props {
@@ -7,13 +7,12 @@ interface Props {
 }
 
 const { guest } = Astro.props;
-const allGuests = getAllGuests();
 ---
 
 <section id="invitacion" class="relative py-12 px-5 overflow-hidden">
   <!-- Minimalist Haute-Couture Double-Hairline Gold Card -->
   <div
-    class="reveal-up relative mx-auto max-w-[420px] rounded-[2px] border border-[#d6b77c]/85 bg-[#fffdf9]/92 py-12 sm:py-14 px-7 sm:px-10 text-center backdrop-blur-[2px] shadow-[0_22px_50px_-28px_rgba(128,96,46,0.28)]"
+    class="reveal-up couture-sheen couture-stagger-group relative mx-auto max-w-[420px] rounded-[2px] border border-[#d6b77c]/85 bg-[#fffdf9]/92 py-12 sm:py-14 px-7 sm:px-10 text-center backdrop-blur-[2px] shadow-[0_22px_50px_-28px_rgba(128,96,46,0.28)]"
   >
     <!-- Recessed Fine Inner Hairline Border -->
     <div
@@ -32,8 +31,8 @@ const allGuests = getAllGuests();
     <div class="relative z-10 flex flex-col items-center">
       <div class="flex items-center gap-2.5 text-[#c6a05b] mb-4">
         <span class="h-px w-8 bg-gradient-to-r from-transparent to-[#cfa75c]"></span>
-        <span data-cms="couple.monogram" class="font-serif italic text-[20px] text-gold-foil">
-          {weddingConfig.couple.monogram}
+        <span data-cms="couple.monogram" class="font-names text-[26px] leading-none text-gold-foil px-1">
+          A <span class="amp text-[19px]">&amp;</span> A
         </span>
         <span class="h-px w-8 bg-gradient-to-l from-transparent to-[#cfa75c]"></span>
       </div>
@@ -42,7 +41,7 @@ const allGuests = getAllGuests();
         Con la bendición de Dios y el amor de nuestros padres
       </p>
 
-      <div class="mt-6 w-full max-w-[300px]">
+      <div class="couture-stagger-item mt-6 w-full max-w-[300px]">
         <p data-cms="couple.bride" class="font-names text-[60px] leading-[1.06] text-gold-foil px-2">
           {weddingConfig.couple.bride}
         </p>
@@ -56,9 +55,9 @@ const allGuests = getAllGuests();
         </p>
       </div>
 
-      <p class="my-4 font-serif italic text-[28px] text-[#b8914b]">&amp;</p>
+      <p class="my-3 amp text-[34px] leading-none text-gold-foil px-2">&amp;</p>
 
-      <div class="w-full max-w-[300px]">
+      <div class="couture-stagger-item w-full max-w-[300px]">
         <p data-cms="couple.groom" class="font-names text-[60px] leading-[1.06] text-gold-foil px-2">
           {weddingConfig.couple.groom}
         </p>
@@ -88,11 +87,24 @@ const allGuests = getAllGuests();
     </div>
   </div>
 
-  <!-- PERSONALIZED FAMILY ENTRY TICKETS & RSVP (visible on /invitado/[slug] or /invitacion?familia=<slug>) -->
+  <!-- NOT FOUND NOTICE (if a family link does not exist in backend) -->
+  <div
+    id="family-not-found-banner"
+    class="hidden mx-auto mt-8 max-w-[420px] rounded-2xl border border-[#dfba96] bg-[#fbf3e6] px-5 py-4 text-center"
+  >
+    <p class="font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#9b6a34]">
+      ✦ Invitación no encontrada ✦
+    </p>
+    <p class="mt-1 font-serif text-[17.5px] text-[#5c4734]">
+      No encontramos este enlace personalizado. Selecciona tu familia en la lista de abajo para ver tus boletos.
+    </p>
+  </div>
+
+  <!-- PERSONALIZED FAMILY ENTRY TICKETS & LIVE RSVP -->
   <div
     id="pase-familiar"
     class:list={[
-      'reveal-up relative mx-auto mt-10 max-w-[420px] rounded-[26px] border border-[#d7ba83]/75 bg-gradient-to-b from-[#fffdf9] via-[#fbf6ed] to-[#f5ecde] p-6 sm:p-7 shadow-[0_22px_50px_-24px_rgba(128,96,46,0.34)]',
+      'reveal-up couture-sheen relative mx-auto mt-10 max-w-[420px] rounded-[26px] border border-[#d7ba83]/75 bg-gradient-to-b from-[#fffdf9] via-[#fbf6ed] to-[#f5ecde] p-6 sm:p-7 shadow-[0_22px_50px_-24px_rgba(128,96,46,0.34)]',
       !guest && 'hidden',
     ]}
     data-guest-slug={guest?.slug ?? ''}
@@ -111,6 +123,7 @@ const allGuests = getAllGuests();
       <h3 id="pass-family-name" class="mt-3 font-serif text-[36px] font-medium text-[#463629] leading-tight">
         {guest?.familyName ?? ''}
       </h3>
+      <p id="pass-status-pill" class="hidden mt-1.5 inline-flex items-center rounded-full border px-3 py-0.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em]"></p>
       <p class="mt-1 font-serif italic text-[18.5px] text-[#826a51]">
         Hemos reservado con mucho cariño sus boletos de entrada
       </p>
@@ -148,14 +161,17 @@ const allGuests = getAllGuests();
         )}
       </div>
 
-      <!-- Family Members Invited -->
-      <div id="pass-members-card" class="mt-5 rounded-2xl border border-[#e5d4b4]/65 bg-[#fffdf9]/75 px-4 py-3.5 text-left">
-        <p class="font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#9a7b49] text-center mb-2.5">
+      <!-- Interactive Family Members List (select who attends) -->
+      <div id="pass-members-card" class="mt-5 rounded-2xl border border-[#e5d4b4]/65 bg-[#fffdf9]/80 px-4 py-3.5 text-left">
+        <p class="font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#9a7b49] text-center mb-1">
           Invitados incluidos en este pase
         </p>
-        <ul id="pass-members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-center sm:text-left">
+        <p id="pass-members-hint" class="hidden font-serif italic text-[14.5px] text-[#8d745a] text-center mb-2.5">
+          Marca quiénes asistirán o elige la cantidad abajo
+        </p>
+        <ul id="pass-members-list" class="space-y-2">
           {guest?.members.map((member) => (
-            <li class="flex items-center justify-center sm:justify-start gap-2 font-serif text-[18px] text-[#524234]">
+            <li class="flex items-center gap-2 font-serif text-[18px] text-[#524234]">
               <span class="text-[#c6a05b] text-[10px]">◆</span>
               <span>{member}</span>
             </li>
@@ -248,7 +264,7 @@ const allGuests = getAllGuests();
     </div>
   </div>
 
-  <!-- FAMILY SELECTOR (visible when no specific family slug is active) -->
+  <!-- LIVE FAMILY SELECTOR (populated from real guests managed in /admin) -->
   <div
     id="buscar-familia"
     class:list={[
@@ -263,7 +279,7 @@ const allGuests = getAllGuests();
       Consulta tus Boletos y Confirma
     </h3>
     <p class="mt-1.5 font-serif italic text-[18px] text-[#78634e]">
-      Cada familia cuenta con un enlace único con sus boletos de entrada y confirmación de asistencia.
+      Busca tu familia para ver tus boletos de entrada asignados y confirmar asistencia.
     </p>
     <p class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#e2caa0]/80 bg-[#fbf5e8] px-3.5 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.15em] text-[#8d6b34]">
       ✦ Favor de confirmar antes del <span data-cms="rsvp.deadline">{weddingConfig.rsvp.deadline}</span> ✦
@@ -275,12 +291,7 @@ const allGuests = getAllGuests();
         aria-label="Seleccionar familia invitada"
         class="w-full min-w-0 rounded-full border border-[#d8be8f] bg-[#fffdf9] px-4 py-3 font-serif text-[17.5px] text-[#463629] focus:border-[#b68c44] focus:outline-none"
       >
-        <option value="">Elige una familia para ver sus boletos...</option>
-        {allGuests.map((f) => (
-          <option value={`/invitacion?familia=${f.slug}`}>
-            {f.familyName} — {f.tickets} {f.tickets === 1 ? 'boleto' : 'boletos'}
-          </option>
-        ))}
+        <option value="">Cargando lista de familias...</option>
       </select>
       <button
         id="family-jump-btn"
@@ -289,6 +300,7 @@ const allGuests = getAllGuests();
       >
         Ver Boletos
       </button>
+      <p id="family-directory-status" class="hidden font-serif italic text-[15.5px] text-[#8b7258]"></p>
     </div>
 
     <div class="mt-4 pt-3.5 border-t border-[#e5d5b6]/65 flex items-center justify-center gap-4">
@@ -305,12 +317,14 @@ const allGuests = getAllGuests();
 <script>
   import {
     apiRequest,
+    type FamilyMemberApi,
     type PublicFamilySummaryApi,
     type PublicInvitationApi,
   } from '../lib/api';
 
   const passEl = document.getElementById('pase-familiar');
   const finderEl = document.getElementById('buscar-familia');
+  const notFoundBanner = document.getElementById('family-not-found-banner');
   const rsvpForm = document.getElementById('rsvp-form') as HTMLFormElement | null;
   const seatsSelect = document.getElementById('rsvp-seats') as HTMLSelectElement | null;
   const noteInput = document.getElementById('rsvp-note') as HTMLInputElement | null;
@@ -320,13 +334,24 @@ const allGuests = getAllGuests();
   const confirmedBox = document.getElementById('rsvp-confirmed-box');
   const confirmedText = document.getElementById('rsvp-confirmed-text');
   const waLink = document.getElementById('rsvp-whatsapp-link') as HTMLAnchorElement | null;
+  const statusPill = document.getElementById('pass-status-pill');
 
-  const querySlug = new URLSearchParams(window.location.search).get('familia')?.trim().toLowerCase() || '';
-  const initialSlug = passEl?.dataset.guestSlug?.trim().toLowerCase() || querySlug;
+  // Resolve family slug from data attribute, ?familia=<slug>, OR /invitado/<slug>
+  function resolveRequestedSlug(): string {
+    const querySlug = new URLSearchParams(window.location.search).get('familia')?.trim().toLowerCase();
+    if (querySlug) return querySlug;
+    const pathMatch = window.location.pathname.match(/^\/invitado\/([^/]+)\/?$/i);
+    if (pathMatch && pathMatch[1]) {
+      return decodeURIComponent(pathMatch[1]).trim().toLowerCase();
+    }
+    return passEl?.dataset.guestSlug?.trim().toLowerCase() || '';
+  }
 
-  let activeSlug = initialSlug;
+  let activeSlug = resolveRequestedSlug();
   let activeFamilyName = passEl?.dataset.guestName || '';
   let activeAssignedTickets = Number(passEl?.dataset.guestTickets || '0');
+  let activeMembers: FamilyMemberApi[] = [];
+  let membersTouched = false;
 
   function getWhatsappNumber(): string {
     return passEl?.dataset.whatsapp || '5215512345678';
@@ -335,9 +360,27 @@ const allGuests = getAllGuests();
   function buildWhatsAppUrl(ticketsVal: number, note: string) {
     const attending = ticketsVal > 0;
     const body = attending
-      ? `¡Hola! Somos ${activeFamilyName}. Confirmamos nuestra asistencia con ${ticketsVal} ${ticketsVal === 1 ? 'persona' : 'personas'}.${note ? ` Mensaje: "${note}"` : ''}`
-      : `Hola, somos ${activeFamilyName}. Lamentablemente en esta ocasión no podremos acompañarlos, les deseamos toda la felicidad.${note ? ` Mensaje: "${note}"` : ''}`;
+      ? `¡Hola Alejandra & Axel! Somos ${activeFamilyName}. Confirmamos nuestra asistencia con ${ticketsVal} ${ticketsVal === 1 ? 'persona' : 'personas'}.${note ? ` Mensaje: "${note}"` : ''}`
+      : `Hola Alejandra & Axel, somos ${activeFamilyName}. Lamentablemente en esta ocasión no podremos acompañarlos, les deseamos toda la felicidad.${note ? ` Mensaje: "${note}"` : ''}`;
     return `https://wa.me/${getWhatsappNumber()}?text=${encodeURIComponent(body)}`;
+  }
+
+  function updateStatusPill(status: string, confirmed: number, assigned: number) {
+    if (!statusPill) return;
+    statusPill.classList.remove('hidden');
+    if (status === 'confirmed') {
+      statusPill.className = 'mt-1.5 inline-flex items-center rounded-full border border-[#9dc39e] bg-[#ecf7ec] px-3 py-0.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#2d6a32]';
+      statusPill.textContent = `✓ Confirmados (${confirmed} de ${assigned})`;
+    } else if (status === 'partial') {
+      statusPill.className = 'mt-1.5 inline-flex items-center rounded-full border border-[#d6b77d] bg-[#fbf3df] px-3 py-0.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#8a601b]';
+      statusPill.textContent = `◐ Asistencia parcial (${confirmed} de ${assigned})`;
+    } else if (status === 'declined') {
+      statusPill.className = 'mt-1.5 inline-flex items-center rounded-full border border-[#dfb1ab] bg-[#fbeee9] px-3 py-0.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#9b3f33]';
+      statusPill.textContent = 'No asistirán';
+    } else {
+      statusPill.className = 'mt-1.5 inline-flex items-center rounded-full border border-[#ddd1bc] bg-[#f7f2e8] px-3 py-0.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#7c6952]';
+      statusPill.textContent = 'Pendiente de confirmar';
+    }
   }
 
   function showConfirmedState(ticketsVal: number, note: string) {
@@ -350,10 +393,89 @@ const allGuests = getAllGuests();
     confirmedBox.classList.remove('hidden');
   }
 
+  function renderInteractiveMembers(inv: PublicInvitationApi) {
+    const membersCard = document.getElementById('pass-members-card');
+    const membersList = document.getElementById('pass-members-list');
+    const membersHint = document.getElementById('pass-members-hint');
+    if (!membersList) return;
+
+    activeMembers = inv.members || [];
+    membersList.innerHTML = '';
+
+    if (activeMembers.length === 0) {
+      membersCard?.classList.add('hidden');
+      return;
+    }
+
+    membersCard?.classList.remove('hidden');
+    membersHint?.classList.toggle('hidden', inv.is_rsvp_open === false);
+
+    const canTrackIndividually = activeMembers.length <= inv.assigned_tickets;
+
+    activeMembers.forEach((m) => {
+      const li = document.createElement('li');
+      const isChecked =
+        inv.rsvp_status === 'pending'
+          ? canTrackIndividually
+          : m.is_attending === true;
+
+      if (canTrackIndividually && inv.is_rsvp_open !== false) {
+        const label = document.createElement('label');
+        label.className =
+          'flex items-center justify-between gap-2.5 rounded-xl border border-[#ead9bc]/80 bg-[#fffdf9] px-3 py-2 cursor-pointer transition hover:border-[#cfa75c]';
+
+        const left = document.createElement('span');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'member-attend-checkbox h-4 w-4 shrink-0 accent-[#b68c44] cursor-pointer';
+        checkbox.value = m.id;
+        checkbox.checked = isChecked;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'font-serif text-[17.5px] text-[#4e3e30] leading-snug';
+        nameSpan.textContent = m.full_name;
+
+        left.append(checkbox, nameSpan);
+
+        const stateBadge = document.createElement('span');
+        stateBadge.className = 'member-state-tag shrink-0 font-sans text-[9.5px] uppercase tracking-[0.14em] text-[#8d6b34]';
+        stateBadge.textContent = isChecked ? 'Asiste' : 'No asiste';
+
+        checkbox.addEventListener('change', () => {
+          membersTouched = true;
+          stateBadge.textContent = checkbox.checked ? 'Asiste' : 'No asiste';
+          const checkedCount = document.querySelectorAll<HTMLInputElement>('.member-attend-checkbox:checked').length;
+          if (seatsSelect) {
+            seatsSelect.value = String(Math.min(checkedCount, activeAssignedTickets));
+          }
+        });
+
+        label.append(left, stateBadge);
+        li.appendChild(label);
+      } else {
+        li.className = 'flex items-center justify-between gap-2 px-2 py-1 font-serif text-[17.5px] text-[#524234]';
+        const left = document.createElement('span');
+        left.className = 'flex items-center gap-2';
+        left.innerHTML = '<span class="text-[#c6a05b] text-[10px]">◆</span>';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = m.full_name;
+        left.appendChild(nameSpan);
+        li.appendChild(left);
+      }
+
+      membersList.appendChild(li);
+    });
+  }
+
   function populatePassFromApi(inv: PublicInvitationApi) {
     activeSlug = inv.slug;
     activeFamilyName = inv.family_name;
     activeAssignedTickets = inv.assigned_tickets;
+    membersTouched = false;
+
+    document.title = `Invitación para ${inv.family_name} — Alejandra & Axel`;
 
     if (passEl) {
       passEl.dataset.guestSlug = inv.slug;
@@ -362,8 +484,9 @@ const allGuests = getAllGuests();
       passEl.classList.remove('hidden');
     }
     finderEl?.classList.add('hidden');
+    notFoundBanner?.classList.add('hidden');
 
-    // Sync Envelope & Hero badges for dynamic /invitacion?familia=<slug>
+    // Sync Envelope & Hero badges
     const envGuestBox = document.getElementById('envelope-guest-box');
     const envGuestName = document.getElementById('envelope-guest-name');
     const envCoupleTitle = document.getElementById('envelope-couple-title');
@@ -379,6 +502,10 @@ const allGuests = getAllGuests();
       heroBadgeText.textContent = `${inv.family_name} · ${inv.assigned_tickets} ${inv.assigned_tickets === 1 ? 'Boleto' : 'Boletos'}`;
       heroBadge.classList.remove('hidden');
     }
+
+    // Point floating corner CTA straight to #pase-familiar
+    const cornerCta = document.getElementById('corner-rsvp-cta') as HTMLAnchorElement | null;
+    if (cornerCta) cornerCta.href = '#pase-familiar';
 
     // Pre-fill playlist guest name
     const songGuestInput = document.getElementById('song-guest-input') as HTMLInputElement | null;
@@ -400,6 +527,7 @@ const allGuests = getAllGuests();
     // Pass header & tickets
     const nameEl = document.getElementById('pass-family-name');
     if (nameEl) nameEl.textContent = inv.family_name;
+    updateStatusPill(inv.rsvp_status, inv.confirmed_tickets, inv.assigned_tickets);
 
     const countEl = document.getElementById('pass-tickets-count');
     if (countEl) {
@@ -415,29 +543,6 @@ const allGuests = getAllGuests();
           'inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f4e8d1] text-[12px] text-[#9a7335] border border-[#dec491]';
         span.textContent = '✦';
         emblemsEl.appendChild(span);
-      }
-    }
-
-    // Members list
-    const membersCard = document.getElementById('pass-members-card');
-    const membersList = document.getElementById('pass-members-list');
-    if (membersList) {
-      membersList.innerHTML = '';
-      if (inv.members.length === 0) {
-        membersCard?.classList.add('hidden');
-      } else {
-        membersCard?.classList.remove('hidden');
-        inv.members.forEach((m) => {
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-center sm:justify-start gap-2 font-serif text-[18px] text-[#524234]';
-          const diamond = document.createElement('span');
-          diamond.className = 'text-[#c6a05b] text-[10px]';
-          diamond.textContent = '◆';
-          const text = document.createElement('span');
-          text.textContent = m.full_name;
-          li.append(diamond, text);
-          membersList.appendChild(li);
-        });
       }
     }
 
@@ -460,6 +565,8 @@ const allGuests = getAllGuests();
       }
     }
 
+    renderInteractiveMembers(inv);
+
     if (noteInput && inv.rsvp_note) {
       noteInput.value = inv.rsvp_note;
     }
@@ -479,52 +586,120 @@ const allGuests = getAllGuests();
     }
   }
 
+  async function loadLiveFamilyDirectory() {
+    const jumpSelect = document.getElementById('family-jump-select') as HTMLSelectElement | null;
+    const statusEl = document.getElementById('family-directory-status');
+    const jumpBtn = document.getElementById('family-jump-btn') as HTMLButtonElement | null;
+    if (!jumpSelect) return;
+
+    try {
+      const families = await apiRequest<PublicFamilySummaryApi[]>('/invitations');
+      jumpSelect.innerHTML = '';
+
+      if (!Array.isArray(families) || families.length === 0) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = 'Aún no hay familias registradas';
+        jumpSelect.appendChild(emptyOpt);
+        if (jumpBtn) {
+          jumpBtn.disabled = true;
+          jumpBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        if (statusEl) {
+          statusEl.textContent = 'Las familias agregadas desde el panel de administración aparecerán aquí automáticamente.';
+          statusEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Elige tu familia para ver tus boletos...';
+      jumpSelect.appendChild(placeholder);
+
+      families.forEach((f) => {
+        const opt = document.createElement('option');
+        opt.value = `/invitacion?familia=${encodeURIComponent(f.slug)}`;
+        const statusMark =
+          f.rsvp_status === 'confirmed'
+            ? ' ✓'
+            : f.rsvp_status === 'partial'
+              ? ' ◐'
+              : f.rsvp_status === 'declined'
+                ? ' (No asiste)'
+                : '';
+        opt.textContent = `${f.family_name} — ${f.assigned_tickets} ${f.assigned_tickets === 1 ? 'boleto' : 'boletos'}${statusMark}`;
+        jumpSelect.appendChild(opt);
+      });
+
+      if (jumpBtn) {
+        jumpBtn.disabled = false;
+        jumpBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      statusEl?.classList.add('hidden');
+    } catch {
+      jumpSelect.innerHTML = '<option value="">No se pudo cargar la lista de familias</option>';
+      if (statusEl) {
+        statusEl.textContent = 'Verifica tu conexión o vuelve a intentarlo en unos segundos.';
+        statusEl.classList.remove('hidden');
+      }
+    }
+  }
+
   async function initGuestOrDirectory() {
     if (activeSlug) {
       try {
         const inv = await apiRequest<PublicInvitationApi>(`/invitations/${encodeURIComponent(activeSlug)}`);
         populatePassFromApi(inv);
         return;
-      } catch {
-        // Fallback to static rendered pass (if on /invitado/[slug])
-        if (passEl && passEl.dataset.guestSlug) {
-          const storageKey = `boda-aa-rsvp-${activeSlug}`;
-          try {
-            const saved = localStorage.getItem(storageKey);
-            if (saved && seatsSelect) {
-              const parsed = JSON.parse(saved) as { seats: string; note: string };
-              seatsSelect.value = parsed.seats;
-              if (noteInput && parsed.note) noteInput.value = parsed.note;
-              showConfirmedState(Number(parsed.seats), parsed.note || '');
-            }
-          } catch {
-            // ignore
-          }
+      } catch (err: any) {
+        // Real 404 from backend -> family was removed or invalid link
+        if (err && err.status === 404) {
+          passEl?.classList.add('hidden');
+          notFoundBanner?.classList.remove('hidden');
+          finderEl?.classList.remove('hidden');
+          await loadLiveFamilyDirectory();
+          return;
+        }
+        // Network error fallback if static guest exists
+        if (!passEl?.dataset.guestSlug) {
+          finderEl?.classList.remove('hidden');
+          await loadLiveFamilyDirectory();
         }
       }
     } else {
-      // Load live family list into homepage selector
-      const jumpSelect = document.getElementById('family-jump-select') as HTMLSelectElement | null;
-      if (jumpSelect) {
-        try {
-          const families = await apiRequest<PublicFamilySummaryApi[]>('/invitations');
-          if (Array.isArray(families) && families.length > 0) {
-            jumpSelect.innerHTML = '<option value="">Elige una familia para ver sus boletos...</option>';
-            families.forEach((f) => {
-              const opt = document.createElement('option');
-              opt.value = `/invitacion?familia=${encodeURIComponent(f.slug)}`;
-              opt.textContent = `${f.family_name} — ${f.assigned_tickets} ${f.assigned_tickets === 1 ? 'boleto' : 'boletos'}`;
-              jumpSelect.appendChild(opt);
-            });
-          }
-        } catch {
-          // keep static fallback options
-        }
-      }
+      finderEl?.classList.remove('hidden');
+      await loadLiveFamilyDirectory();
     }
   }
 
   initGuestOrDirectory();
+
+  // Keep member checkboxes synced when user changes total seat dropdown directly
+  seatsSelect?.addEventListener('change', () => {
+    const val = Number(seatsSelect.value);
+    const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.member-attend-checkbox'));
+    if (checkboxes.length === 0) return;
+
+    if (val === 0) {
+      membersTouched = false;
+      checkboxes.forEach((cb) => {
+        cb.checked = false;
+        const tag = cb.closest('label')?.querySelector('.member-state-tag');
+        if (tag) tag.textContent = 'No asiste';
+      });
+    } else if (val === activeAssignedTickets && checkboxes.length <= activeAssignedTickets) {
+      membersTouched = false;
+      checkboxes.forEach((cb) => {
+        cb.checked = true;
+        const tag = cb.closest('label')?.querySelector('.member-state-tag');
+        if (tag) tag.textContent = 'Asiste';
+      });
+    } else {
+      // Partial count selected directly from dropdown -> don't force stale checkbox selection
+      membersTouched = false;
+    }
+  });
 
   rsvpForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -543,44 +718,34 @@ const allGuests = getAllGuests();
       submitBtn.textContent = 'Guardando confirmación...';
     }
 
+    const payload: Record<string, unknown> = {
+      confirmed_tickets: seatsNum,
+      rsvp_note: note || null,
+    };
+
+    if (membersTouched) {
+      const checkedIds = Array.from(
+        document.querySelectorAll<HTMLInputElement>('.member-attend-checkbox:checked')
+      ).map((cb) => cb.value);
+      if (checkedIds.length <= seatsNum) {
+        payload.attending_member_ids = checkedIds;
+      }
+    }
+
     try {
       const updated = await apiRequest<PublicInvitationApi>(
         `/invitations/${encodeURIComponent(activeSlug)}/rsvp`,
         {
           method: 'POST',
-          body: JSON.stringify({
-            confirmed_tickets: seatsNum,
-            rsvp_note: note || null,
-          }),
+          body: JSON.stringify(payload),
         }
       );
+      populatePassFromApi(updated);
       showConfirmedState(updated.confirmed_tickets, updated.rsvp_note || '');
-      try {
-        localStorage.setItem(
-          `boda-aa-rsvp-${activeSlug}`,
-          JSON.stringify({ seats: String(updated.confirmed_tickets), note: updated.rsvp_note || '' })
-        );
-      } catch {
-        // ignore
-      }
     } catch (err: any) {
-      if (err && typeof err.status === 'number' && err.status >= 400 && err.status < 500) {
-        // Real validation error from backend (e.g. deadline passed or ticket limit exceeded)
-        if (errorMsgEl) {
-          errorMsgEl.textContent = err.message || 'No se pudo guardar tu confirmación.';
-          errorMsgEl.classList.remove('hidden');
-        }
-      } else {
-        // Backend offline -> graceful localStorage + WhatsApp fallback
-        try {
-          localStorage.setItem(
-            `boda-aa-rsvp-${activeSlug}`,
-            JSON.stringify({ seats: String(seatsNum), note })
-          );
-        } catch {
-          // ignore
-        }
-        showConfirmedState(seatsNum, note);
+      if (errorMsgEl) {
+        errorMsgEl.textContent = err?.message || 'No se pudo guardar tu confirmación. Intenta nuevamente.';
+        errorMsgEl.classList.remove('hidden');
       }
     } finally {
       if (submitBtn) {
