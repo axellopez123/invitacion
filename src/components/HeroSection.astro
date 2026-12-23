@@ -44,15 +44,21 @@ const { guest } = Astro.props;
     <div
       id="hero-guest-badge"
       class:list={[
-        'hero-reveal mb-3 inline-flex items-center gap-2 rounded-full border border-[#e6ca8e]/70 bg-[#1c1510]/68 px-4 py-1.5 backdrop-blur-md shadow-[0_8px_24px_rgba(12,8,4,0.45)]',
+        'hero-reveal mb-3 inline-flex flex-col items-center justify-center gap-0.5 rounded-2xl border border-[#e6ca8e]/70 bg-[#1c1510]/68 px-5 py-2 backdrop-blur-md shadow-[0_8px_24px_rgba(12,8,4,0.45)] max-w-full',
         !guest && 'hidden',
       ]}
     >
-      <span class="text-[#ebd093] text-[10px]">✦</span>
-      <span id="hero-guest-badge-text" class="font-sans text-[10.5px] uppercase tracking-[0.22em] text-[#f7e7c2]">
-        {guest ? `${guest.familyName} · ${guest.tickets} ${guest.tickets === 1 ? 'Boleto' : 'Boletos'}` : ''}
+      <span class="inline-flex items-center justify-center gap-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#f7e7c2] text-balance leading-snug">
+        <span class="text-[#ebd093] text-[9.5px] shrink-0" aria-hidden="true">✦</span>
+        <span id="hero-guest-badge-name">{guest?.familyName ?? ''}</span>
+        <span class="text-[#ebd093] text-[9.5px] shrink-0" aria-hidden="true">✦</span>
       </span>
-      <span class="text-[#ebd093] text-[10px]">✦</span>
+      <span
+        id="hero-guest-badge-tickets"
+        class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#e8ca8a] whitespace-nowrap leading-tight"
+      >
+        {guest ? `${guest.tickets} ${guest.tickets === 1 ? 'Boleto' : 'Boletos'}` : ''}
+      </span>
     </div>
 
     <!-- Subtle Fashion-Editorial Date & Edition Line -->

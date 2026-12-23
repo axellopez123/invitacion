@@ -13,7 +13,7 @@ const photos = weddingConfig.gallery;
       Galería de Fotos
     </h2>
     <p class="mt-1 font-serif italic text-[19px] text-[#7c6651]">
-      Instantes capturados camino al altar · Toca cualquier foto para ampliar
+      Instantes capturados camino a nuestro «sí, acepto» · Toca cualquier foto para ampliar
     </p>
   </div>
 
@@ -30,8 +30,8 @@ const photos = weddingConfig.gallery;
         <button
           type="button"
           class:list={[
-            'gallery-trigger editorial-photo-card couture-sheen relative block w-full overflow-hidden border border-[#dec494]/75 bg-[#f4ece0] shadow-[0_20px_42px_-20px_rgba(104,78,42,0.46)] transition-transform duration-500 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b] cursor-pointer',
-            photo.aspect === 'arch' ? 'arch-photo' : 'rounded-2xl',
+            'gallery-trigger editorial-photo-card gallery-gold-frame relative block w-full hover:-translate-y-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b] cursor-pointer',
+            photo.aspect === 'arch' ? 'arch-photo' : 'rounded-[28px]',
           ]}
           data-gallery-index={String(index)}
           data-gallery-src={photo.src}
@@ -39,22 +39,51 @@ const photos = weddingConfig.gallery;
           data-gallery-alt={photo.alt}
           aria-label={`Ver fotografía: ${photo.caption}`}
         >
-          <div class="aspect-[3/4] w-full overflow-hidden">
-            <img
-              src={photo.src}
-              alt={photo.alt}
-              loading="lazy"
-              decoding="async"
-              class="editorial-photo-img h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-          </div>
-          <!-- Soft warm editorial sheen on bottom -->
-          <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#2a1f15]/55 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-center pb-2.5"
+          <!-- Minimalist gold jewel clasp at top apex -->
+          <span
+            class="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 z-20 flex h-5 w-5 items-center justify-center rounded-full border border-[#d9b468] bg-gradient-to-b from-[#fffaf0] to-[#f2e2be] text-[8.5px] text-[#9e742b] shadow-[0_2px_6px_rgba(98,70,26,0.28)]"
+            aria-hidden="true"
           >
-            <span class="font-sans text-[9px] uppercase tracking-[0.22em] text-[#fffaf0]">
-              Ampliar ✦
-            </span>
+            ✦
+          </span>
+
+          <!-- Museum Ivory Mat + Recessed Inner Gold Hairline -->
+          <div
+            class:list={[
+              'gallery-gold-mat w-full',
+              photo.aspect === 'arch' ? 'arch-photo' : 'rounded-[26px]',
+            ]}
+          >
+            <div
+              class:list={[
+                'gallery-gold-inner couture-sheen aspect-[3/4] w-full',
+                photo.aspect === 'arch' ? 'arch-photo' : 'rounded-[21px]',
+              ]}
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+                decoding="async"
+                class="editorial-photo-img h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <!-- Subtle inner champagne specular inset border over photo -->
+              <span
+                class:list={[
+                  'pointer-events-none absolute inset-1.5 border border-[#f5dfa9]/45',
+                  photo.aspect === 'arch' ? 'arch-photo' : 'rounded-[16px]',
+                ]}
+                aria-hidden="true"
+              ></span>
+              <!-- Soft warm editorial sheen on bottom -->
+              <div
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#2a1f15]/55 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-center pb-2.5"
+              >
+                <span class="font-sans text-[9px] uppercase tracking-[0.22em] text-[#fffaf0]">
+                  Ampliar ✦
+                </span>
+              </div>
+            </div>
           </div>
         </button>
 
@@ -92,12 +121,16 @@ const photos = weddingConfig.gallery;
     </button>
 
     <div id="lightbox-stage" class="flex max-h-[86svh] max-w-[460px] flex-col items-center">
-      <img
-        id="lightbox-img"
-        src=""
-        alt=""
-        class="max-h-[74svh] w-auto rounded-2xl border border-[#e2c68e]/45 object-contain shadow-2xl"
-      />
+      <div class="gallery-gold-frame rounded-[24px]">
+        <div class="rounded-[22px] bg-[#1e1711] p-1.5">
+          <img
+            id="lightbox-img"
+            src=""
+            alt=""
+            class="max-h-[72svh] w-auto rounded-[17px] object-contain shadow-2xl"
+          />
+        </div>
+      </div>
       <p
         id="lightbox-caption"
         class="mt-4 text-center font-serif italic text-[18px] text-[#f5e7cb] px-4"

@@ -497,9 +497,11 @@ const { guest } = Astro.props;
     }
 
     const heroBadge = document.getElementById('hero-guest-badge');
-    const heroBadgeText = document.getElementById('hero-guest-badge-text');
-    if (heroBadge && heroBadgeText) {
-      heroBadgeText.textContent = `${inv.family_name} · ${inv.assigned_tickets} ${inv.assigned_tickets === 1 ? 'Boleto' : 'Boletos'}`;
+    const heroBadgeName = document.getElementById('hero-guest-badge-name');
+    const heroBadgeTickets = document.getElementById('hero-guest-badge-tickets');
+    if (heroBadge && heroBadgeName && heroBadgeTickets) {
+      heroBadgeName.textContent = inv.family_name;
+      heroBadgeTickets.textContent = `${inv.assigned_tickets} ${inv.assigned_tickets === 1 ? 'Boleto' : 'Boletos'}`;
       heroBadge.classList.remove('hidden');
     }
 

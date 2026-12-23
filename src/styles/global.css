@@ -87,14 +87,12 @@
 }
 
 .text-gold-foil {
-  background: linear-gradient(
-    135deg,
-    #8e672b 0%,
-    #c6a05b 24%,
-    #e6cb90 48%,
-    #b68c44 74%,
-    #8f692c 100%
-  );
+  background: linear-gradient(135deg,
+      #8e672b 0%,
+      #c6a05b 24%,
+      #e6cb90 48%,
+      #b68c44 74%,
+      #8f692c 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -102,14 +100,12 @@
 }
 
 .text-gold-shimmer {
-  background: linear-gradient(
-    110deg,
-    #966f31 0%,
-    #c9a45f 25%,
-    #f1dca6 46%,
-    #c9a45f 68%,
-    #926b2d 100%
-  );
+  background: linear-gradient(110deg,
+      #966f31 0%,
+      #c9a45f 25%,
+      #f1dca6 46%,
+      #c9a45f 68%,
+      #926b2d 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -118,10 +114,12 @@
 }
 
 @keyframes goldShimmer {
+
   0%,
   100% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
@@ -151,15 +149,13 @@
 /* Photorealistic Wax Seal Button & Destellos (Sparkle Beacon VFX) */
 .wax-seal-photo {
   filter:
-    drop-shadow(0 14px 24px rgba(74, 48, 12, 0.36))
-    drop-shadow(0 4px 8px rgba(74, 48, 12, 0.24));
+    drop-shadow(0 14px 24px rgba(74, 48, 12, 0.36)) drop-shadow(0 4px 8px rgba(74, 48, 12, 0.24));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
 }
 
 .wax-seal-photo:hover {
   filter:
-    drop-shadow(0 18px 28px rgba(120, 82, 20, 0.44))
-    drop-shadow(0 0 18px rgba(242, 204, 118, 0.55));
+    drop-shadow(0 18px 28px rgba(120, 82, 20, 0.44)) drop-shadow(0 0 18px rgba(242, 204, 118, 0.55));
 }
 
 /* Expanding Golden Tap-Hint Ripple Rings Around Seal */
@@ -168,9 +164,11 @@
     transform: scale(0.84);
     opacity: 0.72;
   }
+
   70% {
     opacity: 0.22;
   }
+
   100% {
     transform: scale(1.48);
     opacity: 0;
@@ -189,15 +187,18 @@
 
 /* Twinkling 4-Point Golden Star Flares (Destellos) */
 @keyframes destelloTwinkle {
+
   0%,
   100% {
     transform: scale(0.35) rotate(0deg);
     opacity: 0;
   }
+
   42% {
     transform: scale(1.12) rotate(22deg);
     opacity: 1;
   }
+
   60% {
     transform: scale(0.82) rotate(36deg);
     opacity: 0.78;
@@ -212,11 +213,13 @@
 
 /* Gentle breathing golden halo behind wax seal */
 @keyframes sealPulse {
+
   0%,
   100% {
     transform: scale(0.95);
     opacity: 0.45;
   }
+
   50% {
     transform: scale(1.12);
     opacity: 0.85;
@@ -275,36 +278,194 @@
 
 /* Soft feathering mask for venue and editorial imagery */
 .feather-vertical {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 16%,
-    black 84%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 16%,
-    black 84%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      black 16%,
+      black 84%,
+      transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      black 16%,
+      black 84%,
+      transparent 100%);
 }
 
 /* Arch Photo Frame */
 .arch-photo {
   border-top-left-radius: 999px;
   border-top-right-radius: 999px;
-  border-bottom-left-radius: 14px;
-  border-bottom-right-radius: 14px;
+  border-bottom-left-radius: 26px;
+  border-bottom-right-radius: 26px;
+}
+
+/* ========================================================================= */
+/* MODERN METALLIC CHAMPAGNE-GOLD EDITORIAL GALLERY FRAME                    */
+/* ========================================================================= */
+
+.gallery-gold-frame {
+  position: relative;
+  padding: 2.5px;
+  background: linear-gradient(
+    138deg,
+    #fff2c9 0%,
+    #d4ac5c 24%,
+    #9f742b 48%,
+    #f1d593 74%,
+    #b7893a 100%
+  );
+  box-shadow:
+    0 24px 48px -22px rgba(108, 78, 32, 0.48),
+    0 8px 18px -10px rgba(164, 125, 56, 0.28),
+    inset 0 1px 0 rgba(255, 250, 232, 0.75);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease;
+}
+
+.gallery-gold-frame:hover {
+  box-shadow:
+    0 28px 54px -20px rgba(124, 88, 30, 0.56),
+    0 0 22px -6px rgba(226, 186, 102, 0.48),
+    inset 0 1px 0 rgba(255, 252, 240, 0.88);
+}
+
+.gallery-gold-mat {
+  padding: 5px;
+  background: linear-gradient(180deg, #fffefb 0%, #f8f1e3 100%);
+  box-shadow: inset 0 1px 3px rgba(145, 112, 54, 0.14);
+}
+
+.gallery-gold-inner {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(206, 168, 96, 0.65),
+    0 1px 4px rgba(84, 58, 22, 0.16);
+}
+
+/* ========================================================================= */
+/* BESPOKE BRIDAL STATIONERY: CATHEDRAL ARCHES & ORGANIC CURVED CARDS        */
+/* ========================================================================= */
+
+/* Cathedral / Roman Arch Main Invitation Card */
+.bridal-arch-card {
+  position: relative;
+  border-radius: 215px 215px 34px 34px;
+  border: 1px solid rgba(214, 183, 124, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 254, 251, 0.97) 0%,
+    rgba(252, 248, 240, 0.96) 58%,
+    rgba(248, 241, 229, 0.95) 100%
+  );
+  box-shadow:
+    0 30px 68px -28px rgba(120, 88, 42, 0.25),
+    0 10px 24px -12px rgba(154, 118, 60, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+}
+
+.bridal-arch-inner {
+  pointer-events: none;
+  position: absolute;
+  inset: 11px;
+  border-radius: 204px 204px 24px 24px;
+  border: 1px solid rgba(224, 198, 147, 0.62);
+}
+
+/* Organic Curved Couture Stationery Card (replaces stiff square boxes) */
+.bridal-card {
+  position: relative;
+  border-radius: 32px;
+  border: 1px solid rgba(215, 184, 126, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 254, 251, 0.97) 0%,
+    rgba(251, 246, 237, 0.96) 60%,
+    rgba(247, 239, 226, 0.95) 100%
+  );
+  box-shadow:
+    0 26px 56px -26px rgba(120, 88, 42, 0.24),
+    0 8px 20px -12px rgba(154, 118, 60, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(4px);
+}
+
+.bridal-card-inner {
+  pointer-events: none;
+  position: absolute;
+  inset: 9px;
+  border-radius: 24px;
+  border: 1px solid rgba(225, 200, 150, 0.55);
+}
+
+/* Luxury Embossed Entry Ticket Medallion with Semicircular Side Notches */
+.ticket-medallion {
+  position: relative;
+  border-radius: 24px;
+  border: 1px solid rgba(220, 194, 144, 0.85);
+  background: linear-gradient(180deg, #fffefb 0%, #fcf7ee 100%);
+  box-shadow:
+    0 14px 30px -18px rgba(128, 96, 46, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.ticket-divider {
+  position: relative;
+  margin-block: 1rem;
+  border-top: 1px dashed rgba(214, 184, 128, 0.85);
+}
+
+.ticket-divider::before,
+.ticket-divider::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background-color: #f8f1e4;
+  border: 1px solid rgba(220, 194, 144, 0.82);
+}
+
+.ticket-divider::before {
+  left: -31px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.ticket-divider::after {
+  right: -31px;
+  clip-path: inset(0 50% 0 0);
+}
+
+/* Sculpted Countdown Digit Capsules */
+.countdown-capsule {
+  border-radius: 20px;
+  border: 1px solid rgba(227, 204, 158, 0.72);
+  background: linear-gradient(180deg, rgba(255, 254, 251, 0.95) 0%, rgba(249, 241, 227, 0.85) 100%);
+  box-shadow:
+    0 10px 22px -14px rgba(132, 98, 44, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Accessible champagne focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #b68c44;
+  outline-offset: 2px;
 }
 
 /* Float animation for scroll cue */
 @keyframes floatSlow {
+
   0%,
   100% {
     transform: translate3d(0, 0, 0);
   }
+
   50% {
     transform: translate3d(0, 6px, 0);
   }
@@ -319,6 +480,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -335,10 +497,12 @@
 }
 
 @keyframes eqBar {
+
   0%,
   100% {
     transform: scaleY(0.28);
   }
+
   50% {
     transform: scaleY(1);
   }
@@ -414,13 +578,11 @@
   inset: 0;
   pointer-events: none;
   z-index: 5;
-  background: linear-gradient(
-    112deg,
-    transparent 32%,
-    rgba(255, 246, 218, 0.42) 48%,
-    rgba(232, 198, 125, 0.18) 54%,
-    transparent 68%
-  );
+  background: linear-gradient(112deg,
+      transparent 32%,
+      rgba(255, 246, 218, 0.42) 48%,
+      rgba(232, 198, 125, 0.18) 54%,
+      transparent 68%);
   transform: translate3d(-135%, 0, 0);
   transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -454,7 +616,7 @@
   }
 }
 
-.couture-corner-nav > * {
+.couture-corner-nav>* {
   pointer-events: auto;
 }
 
@@ -472,6 +634,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .text-gold-shimmer,
   .seal-aura,
   .seal-ripple,
