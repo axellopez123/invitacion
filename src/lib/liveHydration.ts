@@ -140,16 +140,51 @@ export function applyWeddingSettingsToDom(cfg: Record<string, any>) {
     }
   }
 
-  // 5. RSVP & Adults Only
+  // 5. RSVP, Privacy & Adults Only
   if (cfg.rsvp) {
     setText('[data-cms="rsvp.deadline"]', cfg.rsvp.deadline);
+    setText('[data-cms="rsvp.closedMessage"]', cfg.rsvp.closedMessage);
+
+    const finderEl = document.getElementById('buscar-familia');
+    if (finderEl && cfg.rsvp.showPublicDirectory === false) {
+      finderEl.classList.add('hidden');
+    }
+
+    if (cfg.rsvp.allowOnlineRsvp === false) {
+      document.getElementById('rsvp-closed-banner')?.classList.remove('hidden');
+      const submitBtn = document.getElementById('rsvp-submit-btn') as HTMLButtonElement | null;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+      const seatsSel = document.getElementById('rsvp-seats') as HTMLSelectElement | null;
+      if (seatsSel) seatsSel.disabled = true;
+      const noteEl = document.getElementById('rsvp-note') as HTMLInputElement | null;
+      if (noteEl) noteEl.disabled = true;
+    }
+
     const passEl = document.getElementById('pase-familiar');
-    if (passEl && cfg.rsvp.whatsappNumber) {
-      passEl.dataset.whatsapp = cfg.rsvp.whatsappNumber;
+    if (passEl) {
+      if (cfg.rsvp.whatsappNumber) passEl.dataset.whatsapp = cfg.rsvp.whatsappNumber;
+      if (cfg.rsvp.whatsappConfirmMessage) {
+        passEl.dataset.whatsappConfirmTpl = cfg.rsvp.whatsappConfirmMessage;
+      }
+      if (cfg.rsvp.whatsappDeclineMessage) {
+        passEl.dataset.whatsappDeclineTpl = cfg.rsvp.whatsappDeclineMessage;
+      }
+      if (cfg.couple?.fullNames) {
+        passEl.dataset.coupleNames = cfg.couple.fullNames;
+      }
     }
     const playlistEl = document.getElementById('playlist');
-    if (playlistEl && cfg.rsvp.whatsappNumber) {
-      playlistEl.dataset.whatsapp = cfg.rsvp.whatsappNumber;
+    if (playlistEl) {
+      if (cfg.rsvp.whatsappNumber) playlistEl.dataset.whatsapp = cfg.rsvp.whatsappNumber;
+      if (cfg.rsvp.whatsappSongMessage) {
+        playlistEl.dataset.whatsappSongTpl = cfg.rsvp.whatsappSongMessage;
+      }
+      if (cfg.couple?.fullNames) {
+        playlistEl.dataset.coupleNames = cfg.couple.fullNames;
+      }
     }
   }
 
@@ -164,6 +199,72 @@ export function applyWeddingSettingsToDom(cfg: Record<string, any>) {
     setText('[data-cms="adultsOnly.title"]', cfg.adultsOnly.title);
     setText('[data-cms="adultsOnly.message"]', cfg.adultsOnly.message);
     setText('[data-cms="adultsOnly.shortNote"]', cfg.adultsOnly.shortNote);
+  }
+
+  // 5b. Invitation Card Texts & Section Visibility Toggles
+  if (cfg.invitationCard) {
+    setText('[data-cms="invitationCard.blessingText"]', cfg.invitationCard.blessingText);
+    setText('[data-cms="invitationCard.greetingTitle"]', cfg.invitationCard.greetingTitle);
+    setText('[data-cms="invitationCard.footerMessage"]', cfg.invitationCard.footerMessage);
+    const passEl = document.getElementById('pase-familiar');
+    const hasPersonalGuest = Boolean(passEl?.dataset.guestSlug);
+    if (!hasPersonalGuest && cfg.invitationCard.defaultMessage) {
+      setText('#personal-message-text', cfg.invitationCard.defaultMessage);
+    }
+  }
+
+  if (cfg.sections) {
+    document.getElementById('la-fecha')?.classList.toggle('hidden', cfg.sections.showCountdown === false);
+    document.getElementById('horario')?.classList.toggle('hidden', cfg.sections.showTimeline === false);
+    document.getElementById('fotos')?.classList.toggle('hidden', cfg.sections.showGallery === false);
+    document.getElementById('ubicacion')?.classList.toggle('hidden', cfg.sections.showLocation === false);
+    document.getElementById('mesa-de-regalos')?.classList.toggle('hidden', cfg.sections.showGifts === false);
+    document.getElementById('vestimenta')?.classList.toggle('hidden', cfg.sections.showDressCode === false);
+    document.getElementById('music-player-dock')?.classList.toggle('hidden', cfg.sections.showMusicPlayer === false);
+  }
+
+  // 5c. Live Photo Gallery
+  if (Array.isArray(cfg.gallery) && cfg.gallery.length > 0) {
+    const galleryGrid = document.getElementById('gallery-grid');
+    if (galleryGrid) {
+      galleryGrid.innerHTML = cfg.gallery
+        .map((photo: any, index: number) => {
+          const isArch = photo.aspect === 'arch';
+          const src = escapeHtml(resolveMediaUrl(String(photo.src || '')));
+          const caption = escapeHtml(String(photo.caption || ''));
+          const alt = escapeHtml(String(photo.alt || photo.caption || 'Fotografía de boda'));
+          const outerShape = isArch ? 'arch-photo' : 'rounded-[28px]';
+          const matShape = isArch ? 'arch-photo' : 'rounded-[26px]';
+          const innerShape = isArch ? 'arch-photo' : 'rounded-[21px]';
+          const hairlineShape = isArch ? 'arch-photo' : 'rounded-[16px]';
+          return `
+            <figure class="group relative ${index % 2 === 1 ? 'mt-9' : 'mt-0'}">
+              <button
+                type="button"
+                class="gallery-trigger editorial-photo-card gallery-gold-frame relative block w-full hover:-translate-y-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a05b] cursor-pointer ${outerShape}"
+                data-gallery-index="${index}"
+                data-gallery-src="${src}"
+                data-gallery-caption="${caption}"
+                data-gallery-alt="${alt}"
+                aria-label="Ver fotografía: ${caption}"
+              >
+                <span class="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 z-20 flex h-5 w-5 items-center justify-center rounded-full border border-[#d9b468] bg-gradient-to-b from-[#fffaf0] to-[#f2e2be] text-[8.5px] text-[#9e742b] shadow-[0_2px_6px_rgba(98,70,26,0.28)]" aria-hidden="true">✦</span>
+                <div class="gallery-gold-mat w-full ${matShape}">
+                  <div class="gallery-gold-inner couture-sheen aspect-[3/4] w-full ${innerShape}">
+                    <img src="${src}" alt="${alt}" loading="lazy" decoding="async" class="editorial-photo-img h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                    <span class="pointer-events-none absolute inset-1.5 border border-[#f5dfa9]/45 ${hairlineShape}" aria-hidden="true"></span>
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#2a1f15]/55 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-center pb-2.5">
+                      <span class="font-sans text-[9px] uppercase tracking-[0.22em] text-[#fffaf0]">Ampliar ✦</span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+              <figcaption class="mt-2.5 px-1 text-center font-serif italic text-[16.5px] text-[#7a644e] leading-snug">${caption}</figcaption>
+            </figure>
+          `;
+        })
+        .join('');
+    }
   }
 
   // 6. Timeline
@@ -195,9 +296,32 @@ export function applyWeddingSettingsToDom(cfg: Record<string, any>) {
     }
   }
 
-  // 7. Playlist
-  if (cfg.playlist?.spotifyPlaylistUrl) {
-    setHref('[data-cms="playlist.spotifyPlaylistUrl"]', cfg.playlist.spotifyPlaylistUrl);
+  // 7. Playlist & Canciones en la pista
+  if (cfg.playlist) {
+    const playlistSection = document.getElementById('playlist');
+    if (playlistSection) {
+      playlistSection.classList.toggle('hidden', cfg.playlist.enabled === false);
+      if (Array.isArray(cfg.playlist.starterSongs)) {
+        playlistSection.dataset.starters = JSON.stringify(cfg.playlist.starterSongs);
+      }
+    }
+    setText('[data-cms="playlist.badge"]', cfg.playlist.badge);
+    setText('[data-cms="playlist.title"]', cfg.playlist.title);
+    setText('[data-cms="playlist.subtitle"]', cfg.playlist.subtitle);
+    setText('[data-cms="playlist.queueTitle"]', cfg.playlist.queueTitle);
+
+    const suggestControls = document.getElementById('playlist-suggest-controls');
+    if (suggestControls) {
+      suggestControls.classList.toggle('hidden', cfg.playlist.allowSuggestions === false);
+    }
+
+    const spotifyBtn = document.getElementById('playlist-spotify-btn');
+    if (spotifyBtn) {
+      spotifyBtn.classList.toggle('hidden', cfg.playlist.showSpotifyButton === false);
+    }
+    if (cfg.playlist.spotifyPlaylistUrl) {
+      setHref('[data-cms="playlist.spotifyPlaylistUrl"]', cfg.playlist.spotifyPlaylistUrl);
+    }
   }
 
   // 8. Gifts

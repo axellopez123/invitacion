@@ -285,13 +285,22 @@ import { weddingConfig } from '../data/wedding';
                 Agrega familias, asigna boletos, comparte su link único y revisa cuántas personas confirmaron
               </p>
             </div>
-            <button
-              id="open-add-family-btn"
-              type="button"
-              class="btn-gold shrink-0 cursor-pointer rounded-full px-5 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
-            >
-              + Agregar Familia
-            </button>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button
+                id="export-csv-btn"
+                type="button"
+                class="btn-gold-outline cursor-pointer rounded-full px-4 py-2.5 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
+              >
+                ↓ Exportar Excel (CSV)
+              </button>
+              <button
+                id="open-add-family-btn"
+                type="button"
+                class="btn-gold cursor-pointer rounded-full px-5 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
+              >
+                + Agregar Familia
+              </button>
+            </div>
           </div>
 
           <!-- Filters -->
@@ -439,40 +448,116 @@ import { weddingConfig } from '../data/wedding';
             </form>
           </div>
 
-          <!-- Collaborative Playlist Suggestions -->
-          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs space-y-4">
+          <!-- Collaborative Playlist & Canciones en la Pista -->
+          <div class="rounded-[24px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 sm:p-6 shadow-xs space-y-5">
             <div>
               <p class="font-sans text-[10px] uppercase tracking-[0.22em] text-[#9b7c4a]">
-                ✦ Sugerencias de Invitados ✦
+                ✦ Configuración de Pista y Sugerencias ✦
               </p>
               <h2 class="font-serif text-[28px] font-medium text-[#463629]">
-                Playlist Colaborativa
+                Canciones en la Pista
               </h2>
+              <p class="font-serif italic text-[16px] text-[#7a6550]">
+                Controla los textos, canciones fijas iniciales, Spotify y las sugerencias de tus invitados.
+              </p>
             </div>
 
-            <form id="spotify-url-form" class="flex flex-col sm:flex-row gap-2">
-              <input
-                id="spotify-playlist-url-input"
-                type="url"
-                placeholder="https://open.spotify.com/playlist/..."
-                class="flex-1 rounded-xl border border-[#dcc292] bg-[#fffdf9] px-3.5 py-2 font-mono text-[13px] text-[#463629]"
-              />
+            <!-- Full Playlist Configuration Form -->
+            <form id="playlist-config-form" class="space-y-3.5 rounded-2xl border border-[#ead9ba] bg-[#fbf7ee] p-4">
+              <div class="flex flex-wrap gap-4">
+                <label class="inline-flex items-center gap-2 font-sans text-[10.5px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                  <input id="pl-enabled-input" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                  Mostrar sección
+                </label>
+                <label class="inline-flex items-center gap-2 font-sans text-[10.5px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                  <input id="pl-allow-suggestions-input" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                  Permitir sugerencias
+                </label>
+                <label class="inline-flex items-center gap-2 font-sans text-[10.5px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                  <input id="pl-show-spotify-input" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                  Mostrar botón Spotify
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="cms-label">Etiqueta superior</label>
+                  <input id="pl-badge-input" type="text" class="cms-input" placeholder="¡A Bailar Toda la Noche!" />
+                </div>
+                <div>
+                  <label class="cms-label">Título de sección</label>
+                  <input id="pl-title-input" type="text" class="cms-input" placeholder="Playlist Colaborativa" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="cms-label">Subtítulo / invitación</label>
+                  <input id="pl-subtitle-input" type="text" class="cms-input" placeholder="¿Qué canción no puede faltar...?" />
+                </div>
+                <div>
+                  <label class="cms-label">Título de la lista</label>
+                  <input id="pl-queue-title-input" type="text" class="cms-input" placeholder="Canciones en la pista" />
+                </div>
+                <div>
+                  <label class="cms-label">URL Playlist de Spotify</label>
+                  <input
+                    id="spotify-playlist-url-input"
+                    type="url"
+                    placeholder="https://open.spotify.com/playlist/..."
+                    class="cms-input font-mono text-[13px]"
+                  />
+                </div>
+              </div>
+
+              <!-- Starter / Base Songs Editor -->
+              <div class="border-t border-[#e5d2af] pt-3">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-sans text-[10px] uppercase tracking-[0.18em] text-[#8d6b34]">
+                    Canciones base / fijas en la pista
+                  </span>
+                  <button
+                    id="add-starter-song-btn"
+                    type="button"
+                    class="btn-gold-outline cursor-pointer rounded-full px-3 py-1 font-sans text-[9.5px] font-medium uppercase tracking-[0.14em]"
+                  >
+                    + Agregar Base
+                  </button>
+                </div>
+                <div id="starter-songs-editor" class="space-y-2"></div>
+              </div>
+
               <button
                 type="submit"
-                class="btn-gold-outline shrink-0 cursor-pointer rounded-full px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.15em]"
+                class="btn-gold cursor-pointer rounded-full px-5 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
               >
-                Guardar Spotify
+                Guardar Configuración de Pista
+              </button>
+            </form>
+
+            <!-- Quick Add Song Directly to Dance-Floor Queue -->
+            <form id="admin-add-song-form" class="border-t border-[#ebd9b8] pt-4 space-y-2.5">
+              <p class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#8d6b34]">
+                Agregar canción directa a la pista
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="admin-song-title" type="text" required placeholder="Canción *" class="cms-input" />
+                <input id="admin-song-artist" type="text" placeholder="Artista" class="cms-input" />
+                <input id="admin-song-by" type="text" placeholder="Por (ej. Novios)" class="cms-input" />
+              </div>
+              <button
+                type="submit"
+                class="btn-gold-outline cursor-pointer rounded-full px-4 py-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.15em]"
+              >
+                + Añadir a la lista
               </button>
             </form>
 
             <div class="border-t border-[#ebd9b8] pt-4">
               <div class="flex items-center justify-between mb-3">
                 <span class="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#8d6b34]">
-                  Canciones sugeridas
+                  Sugerencias registradas
                 </span>
                 <span id="admin-songs-count" class="font-serif italic text-[15px] text-[#7a6550]"></span>
               </div>
-              <ul id="admin-songs-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></ul>
+              <ul id="admin-songs-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></ul>
             </div>
           </div>
         </div>
@@ -550,7 +635,31 @@ import { weddingConfig } from '../data/wedding';
               </div>
               <div class="sm:col-span-2 lg:col-span-3">
                 <label class="cms-label">URL o ruta de foto de portada</label>
-                <input data-cfg="hero.image" type="text" class="cms-input font-mono text-[13px]" />
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input data-cfg="hero.image" type="text" class="cms-input font-mono text-[13px] flex-1" />
+                  <label class="btn-gold-outline inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl px-4 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.14em]">
+                    Subir Foto
+                    <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-upload-target="hero.image" />
+                  </label>
+                </div>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3 border-t border-[#ebd9b8] pt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label class="cms-label">Frase superior (tarjeta padres)</label>
+                  <input data-cfg="invitationCard.blessingText" type="text" class="cms-input" />
+                </div>
+                <div>
+                  <label class="cms-label">Saludo principal</label>
+                  <input data-cfg="invitationCard.greetingTitle" type="text" class="cms-input" />
+                </div>
+                <div>
+                  <label class="cms-label">Mensaje general (cuando no hay nota personal)</label>
+                  <textarea data-cfg="invitationCard.defaultMessage" rows="2" class="cms-input"></textarea>
+                </div>
+                <div>
+                  <label class="cms-label">Frase de agradecimiento (pie de página)</label>
+                  <textarea data-cfg="invitationCard.footerMessage" rows="2" class="cms-input"></textarea>
+                </div>
               </div>
             </div>
           </details>
@@ -602,6 +711,70 @@ import { weddingConfig } from '../data/wedding';
                 <input data-cfg="rsvp.deadlineIso" type="text" class="cms-input font-mono text-[13px]" />
               </div>
 
+              <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-5 pt-1">
+                <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.15em] text-[#7c6449] cursor-pointer">
+                  <input data-cfg-bool="rsvp.allowOnlineRsvp" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                  Confirmaciones en línea abiertas (RSVP activo)
+                </label>
+                <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.15em] text-[#7c6449] cursor-pointer">
+                  <input data-cfg-bool="rsvp.showPublicDirectory" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                  Mostrar buscador público de familias en la portada
+                </label>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="cms-label">Mensaje cuando las confirmaciones en línea están cerradas</label>
+                <input data-cfg="rsvp.closedMessage" type="text" class="cms-input" />
+              </div>
+
+              <!-- Configurable WhatsApp Messages -->
+              <div class="sm:col-span-2 lg:col-span-3 border-t border-[#ebd9b8] pt-4 space-y-3">
+                <div>
+                  <p class="font-sans text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#9b7c4a]">
+                    ✦ Mensajes Personalizados de WhatsApp ✦
+                  </p>
+                  <p class="mt-0.5 font-serif italic text-[15.5px] text-[#7a6550]">
+                    Puedes usar variables dinámicas entre llaves para que se rellenen solas con los datos de cada familia.
+                  </p>
+                </div>
+
+                <div>
+                  <label class="cms-label">Mensaje al enviar invitación (desde /admin y /enlaces)</label>
+                  <textarea data-cfg="rsvp.whatsappInviteMessage" rows="4" class="cms-input"></textarea>
+                  <p class="mt-1 font-mono text-[11px] text-[#8d7458]">
+                    Variables: {'{familia}'}, {'{novios}'}, {'{boletos}'}, {'{boletos_texto}'}, {'{fecha_limite}'}, {'{url}'}
+                  </p>
+                  <div class="mt-2 rounded-2xl border border-[#d6e5ce] bg-[#f3faf0] p-3">
+                    <p class="font-sans text-[9.5px] uppercase tracking-[0.16em] text-[#46743d]">Vista previa del mensaje:</p>
+                    <p id="wa-invite-preview" class="mt-1 whitespace-pre-line font-sans text-[12.5px] leading-relaxed text-[#2f3c2d]"></p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="cms-label">Mensaje cuando el invitado SÍ confirma asistencia</label>
+                    <textarea data-cfg="rsvp.whatsappConfirmMessage" rows="3" class="cms-input"></textarea>
+                    <p class="mt-1 font-mono text-[11px] text-[#8d7458]">
+                      Variables: {'{novios}'}, {'{familia}'}, {'{personas}'}, {'{boletos}'}, {'{nota}'}
+                    </p>
+                  </div>
+                  <div>
+                    <label class="cms-label">Mensaje cuando el invitado NO podrá asistir</label>
+                    <textarea data-cfg="rsvp.whatsappDeclineMessage" rows="3" class="cms-input"></textarea>
+                    <p class="mt-1 font-mono text-[11px] text-[#8d7458]">
+                      Variables: {'{novios}'}, {'{familia}'}, {'{nota}'}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="cms-label">Mensaje cuando sugieren una canción en la playlist</label>
+                  <textarea data-cfg="rsvp.whatsappSongMessage" rows="2" class="cms-input"></textarea>
+                  <p class="mt-1 font-mono text-[11px] text-[#8d7458]">
+                    Variables: {'{novios}'}, {'{invitado}'}, {'{cancion}'}, {'{artista}'}
+                  </p>
+                </div>
+              </div>
+
               <div class="sm:col-span-2 lg:col-span-3 border-t border-[#ebd9b8] pt-4">
                 <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.16em] text-[#7c6449] cursor-pointer">
                   <input data-cfg-bool="adultsOnly.enabled" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
@@ -647,7 +820,13 @@ import { weddingConfig } from '../data/wedding';
               </div>
               <div>
                 <label class="cms-label">Imagen del lugar</label>
-                <input data-cfg="venue.image" type="text" class="cms-input font-mono text-[13px]" />
+                <div class="flex gap-2">
+                  <input data-cfg="venue.image" type="text" class="cms-input font-mono text-[13px] flex-1" />
+                  <label class="btn-gold-outline inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl px-3 py-2 font-sans text-[10px] font-medium uppercase tracking-[0.14em]">
+                    Subir
+                    <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-upload-target="venue.image" />
+                  </label>
+                </div>
               </div>
               <div class="sm:col-span-2">
                 <label class="cms-label">Dirección completa</label>
@@ -795,6 +974,66 @@ import { weddingConfig } from '../data/wedding';
                   <textarea data-cfg="dressCode.description" rows="2" class="cms-input"></textarea>
                 </div>
               </div>
+            </div>
+          </details>
+
+          <!-- Section G: Photo Gallery -->
+          <details class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              7. Galería de Fotos
+            </summary>
+            <div class="mt-4 space-y-3">
+              <p class="font-serif italic text-[16px] text-[#7a6550]">
+                Sube nuevas fotos desde tu dispositivo o edita los pies de foto y el estilo del marco (Arco o Curvo).
+              </p>
+              <div id="cms-gallery-editor" class="space-y-3"></div>
+              <button
+                id="cms-add-gallery-btn"
+                type="button"
+                class="btn-gold-outline cursor-pointer rounded-full px-4 py-2 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em]"
+              >
+                + Agregar Foto a la Galería
+              </button>
+            </div>
+          </details>
+
+          <!-- Section H: Visible Sections -->
+          <details class="rounded-[22px] border border-[#e3cda3]/80 bg-[#fffdf9]/95 p-5 shadow-xs">
+            <summary class="cursor-pointer font-serif text-[24px] font-medium text-[#463629]">
+              8. Secciones Visibles de la Invitación
+            </summary>
+            <p class="mt-2 font-serif italic text-[16px] text-[#7a6550]">
+              Activa o desactiva rápidamente cualquier bloque de la invitación.
+            </p>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                <input data-cfg-bool="sections.showCountdown" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Fecha y Contador
+              </label>
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                <input data-cfg-bool="sections.showTimeline" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Itinerario / Horario
+              </label>
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                <input data-cfg-bool="sections.showGallery" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Galería de Fotos
+              </label>
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                <input data-cfg-bool="sections.showLocation" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Ubicación y Mapas
+              </label>
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                <input data-cfg-bool="sections.showGifts" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Mesa de Regalos
+              </label>
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                <input data-cfg-bool="sections.showDressCode" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Vestimenta y Solo Adultos
+              </label>
+              <label class="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em] text-[#6d5434] cursor-pointer">
+                <input data-cfg-bool="sections.showMusicPlayer" type="checkbox" class="h-4 w-4 accent-[#b68c44]" />
+                Reproductor de Música
+              </label>
             </div>
           </details>
         </form>

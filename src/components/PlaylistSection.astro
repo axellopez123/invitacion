@@ -19,20 +19,21 @@ const { playlist, rsvp } = weddingConfig;
 >
   <div class="reveal-up mx-auto max-w-[428px]">
     <p class="font-sans text-[11.5px] uppercase tracking-[0.26em] text-[#9b7c4a]">
-      ✦ ¡A Bailar Toda la Noche! ✦
+      ✦ <span data-cms="playlist.badge">{playlist.badge}</span> ✦
     </p>
-    <h2 class="mt-1 font-script text-[52px] sm:text-[56px] leading-tight text-gold-foil">
-      Playlist Colaborativa
+    <h2 data-cms="playlist.title" class="mt-1 font-script text-[52px] sm:text-[56px] leading-tight text-gold-foil">
+      {playlist.title}
     </h2>
-    <p class="mt-1.5 font-serif italic text-[19px] text-[#78634e] max-w-[350px] mx-auto leading-relaxed">
-      ¿Qué canción no puede faltar para hacerte parar a bailar? Búscala o agrégala a nuestra fiesta.
+    <p data-cms="playlist.subtitle" class="mt-1.5 font-serif italic text-[19px] text-[#78634e] max-w-[350px] mx-auto leading-relaxed">
+      {playlist.subtitle}
     </p>
 
-    <!-- Ornate Luxury Card -->
-    <div class="mt-7 relative rounded-[26px] border border-[#d8bc86]/80 bg-gradient-to-b from-[#fffdf9]/96 via-[#fbf6ec]/95 to-[#f6ede0]/96 p-5 sm:p-6 shadow-[0_20px_48px_-24px_rgba(128,96,46,0.34)] text-left">
-      <div class="pointer-events-none absolute inset-2 rounded-[20px] border border-[#e3cca1]/55"></div>
+    <!-- Ornate Curved Luxury Card -->
+    <div class="mt-7 bridal-card p-6 text-left">
+      <div class="bridal-card-inner" aria-hidden="true"></div>
 
       <div class="relative z-10">
+        <div id="playlist-suggest-controls">
         <!-- Live Song Search Box -->
         <label
           for="playlist-search"
@@ -119,6 +120,7 @@ const { playlist, rsvp } = weddingConfig;
               ✦ Sugerir Canción
             </button>
             <a
+              id="playlist-spotify-btn"
               data-cms="playlist.spotifyPlaylistUrl"
               href={playlist.spotifyPlaylistUrl}
               target="_blank"
@@ -149,12 +151,13 @@ const { playlist, rsvp } = weddingConfig;
             Enviar sugerencia por WhatsApp ↗
           </a>
         </div>
+        </div>
 
         <!-- Collaborative Queue List -->
         <div class="mt-6 border-t border-[#e5d4b4]/75 pt-4">
           <div class="flex items-center justify-between mb-3">
             <span class="font-sans text-[9.5px] uppercase tracking-[0.22em] text-[#967642]">
-              ✦ Canciones en la pista
+              ✦ <span data-cms="playlist.queueTitle">{playlist.queueTitle}</span>
             </span>
             <span id="playlist-count" class="font-serif italic text-[14px] text-[#8d745a]"></span>
           </div>
@@ -171,6 +174,7 @@ const { playlist, rsvp } = weddingConfig;
 
 <script>
   import { apiRequest, type SongSuggestionApi } from '../lib/api';
+  import { buildSongWhatsappMessage } from '../lib/whatsappTemplates';
 
   interface SongSuggestion {
     title: string;
@@ -204,19 +208,35 @@ const { playlist, rsvp } = weddingConfig;
   if (section && form && titleInput && artistInput && guestInput && queueEl) {
     const STORAGE_KEY = 'boda-aa-playlist-v1';
     const whatsapp = section.dataset.whatsapp || '';
-    const starters: SongSuggestion[] = JSON.parse(section.dataset.starters || '[]');
+    let starters: SongSuggestion[] = JSON.parse(section.dataset.starters || '[]');
+    let remoteSongs: SongSuggestion[] = [];
+    let backendLoaded = false;
 
     let selectedArtwork = '';
     let activePreviewUrl = '';
     let debounceTimer: number | null = null;
     let searchAbort: AbortController | null = null;
 
+    function mergeSongs(primary: SongSuggestion[], baseStarters: SongSuggestion[]): SongSuggestion[] {
+      const seen = new Set<string>();
+      const out: SongSuggestion[] = [];
+      for (const s of [...primary, ...baseStarters]) {
+        const key = `${(s.title || '').trim().toLowerCase()}|${(s.artist || '').trim().toLowerCase()}`;
+        if (!s.title?.trim() || seen.has(key)) continue;
+        seen.add(key);
+        out.push(s);
+      }
+      return out;
+    }
+
     function loadSongs(): SongSuggestion[] {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as SongSuggestion[];
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return mergeSongs(parsed, starters);
+          }
         }
       } catch {
         // ignore storage errors
@@ -224,9 +244,9 @@ const { playlist, rsvp } = weddingConfig;
       return [...starters];
     }
 
-    function saveSongs(songs: SongSuggestion[]) {
+    function saveSongs(list: SongSuggestion[]) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs.slice(0, 24)));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
       } catch {
         // ignore storage errors
       }
@@ -234,16 +254,43 @@ const { playlist, rsvp } = weddingConfig;
 
     let songs = loadSongs();
 
+    function syncStartersFromConfig(cfg: any) {
+      if (Array.isArray(cfg?.playlist?.starterSongs)) {
+        starters = cfg.playlist.starterSongs
+          .filter((s: any) => s && typeof s.title === 'string' && s.title.trim())
+          .map((s: any) => ({
+            title: String(s.title).trim(),
+            artist: String(s.artist || '').trim(),
+            suggestedBy: String(s.suggestedBy || '').trim(),
+            artwork: s.artwork ? String(s.artwork) : undefined,
+          }));
+        songs = mergeSongs(remoteSongs, starters);
+        saveSongs(songs);
+        renderQueue();
+      }
+    }
+
+    const cachedCfg = (window as unknown as { __WEDDING_SETTINGS__?: Record<string, any> })
+      .__WEDDING_SETTINGS__;
+    if (cachedCfg) {
+      syncStartersFromConfig(cachedCfg);
+    }
+    window.addEventListener('wedding:settings-loaded', (ev: Event) => {
+      syncStartersFromConfig((ev as CustomEvent).detail);
+    });
+
     async function loadSongsFromBackend() {
       try {
         const remote = await apiRequest<SongSuggestionApi[]>('/songs');
-        if (Array.isArray(remote) && remote.length > 0) {
-          songs = remote.map((s) => ({
+        if (Array.isArray(remote)) {
+          backendLoaded = true;
+          remoteSongs = remote.map((s) => ({
             title: s.title,
             artist: s.artist,
             suggestedBy: s.suggested_by,
             artwork: s.artwork_url || undefined,
           }));
+          songs = mergeSongs(remoteSongs, starters);
           saveSongs(songs);
           renderQueue();
         }
@@ -508,7 +555,13 @@ const { playlist, rsvp } = weddingConfig;
 
       if (feedbackBox && feedbackMsg && waSendLink) {
         feedbackMsg.textContent = `¡Agregada "${title}"${artist ? ` de ${artist}` : ''}! Ya está lista para la pista.`;
-        const waText = `🎶 ¡Hola! Soy ${suggestedBy} y sugiero esta canción para la playlist de la boda: "${title}"${artist ? ` — ${artist}` : ''}. ¡Nos va a hacer pararnos a bailar!`;
+        const waText = buildSongWhatsappMessage({
+          suggestedBy,
+          title,
+          artist,
+          coupleNames: section.dataset.coupleNames,
+          template: section.dataset.whatsappSongTpl,
+        });
         waSendLink.href = `https://wa.me/${section.dataset.whatsapp || whatsapp}?text=${encodeURIComponent(waText)}`;
         feedbackBox.classList.remove('hidden');
       }

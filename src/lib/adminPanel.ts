@@ -10,6 +10,7 @@ import {
   type SongSuggestionApi,
   type WeddingSettingsApi,
 } from './api';
+import { buildInviteWhatsappMessage } from './whatsappTemplates';
 
 interface AdminUser {
   id: string;
@@ -547,12 +548,14 @@ export function initAdminPanel() {
 
     if (action === 'whatsapp') {
       const url = btn.dataset.url || '';
-      const coupleNames = settingsConfig?.couple?.fullNames || 'nuestra boda';
-      const label =
-        family.assigned_tickets === 1
-          ? '1 boleto de entrada'
-          : `${family.assigned_tickets} boletos de entrada`;
-      const msg = `💍✨ ¡Hola ${family.family_name}! Con todo nuestro cariño les compartimos su invitación personalizada para la boda de ${coupleNames}.\n\nHemos reservado ${label} para ustedes. Por favor confirmen cuántas personas asistirán aquí:\n${url}`;
+      const msg = buildInviteWhatsappMessage({
+        familyName: family.family_name,
+        tickets: family.assigned_tickets,
+        url,
+        coupleNames: settingsConfig?.couple?.fullNames,
+        deadline: settingsConfig?.rsvp?.deadline,
+        template: settingsConfig?.rsvp?.whatsappInviteMessage,
+      });
       const cleanPhone = (family.contact_phone || '').replace(/\D+/g, '');
       const waUrl = cleanPhone
         ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
@@ -627,6 +630,69 @@ export function initAdminPanel() {
   document.getElementById('open-add-family-btn')?.addEventListener('click', () => openFamilyModal());
   document.getElementById('close-family-modal-btn')?.addEventListener('click', closeFamilyModal);
   document.getElementById('cancel-family-modal-btn')?.addEventListener('click', closeFamilyModal);
+
+  // Export guest list & RSVP responses to Excel-compatible UTF-8 BOM CSV
+  document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+    if (familiesCache.length === 0) {
+      showToast('No hay familias para exportar.', true);
+      return;
+    }
+    const origin = window.location.origin;
+    const csvCell = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'Familia',
+      'Lado',
+      'Mesa',
+      'Boletos Asignados',
+      'Confirmados',
+      'Estado RSVP',
+      'Integrantes',
+      'Asistentes Marcados',
+      'Nota RSVP',
+      'Teléfono',
+      'Enviada',
+      'Vista',
+      'Notas Internas',
+      'Enlace Personalizado',
+    ];
+    const rows = familiesCache.map((f) => {
+      const membersList = f.members.map((m) => m.full_name).join(' | ');
+      const attendingList = f.members
+        .filter((m) => m.is_attending === true)
+        .map((m) => m.full_name)
+        .join(' | ');
+      return [
+        f.family_name,
+        SIDE_LABELS[f.side] || f.side,
+        f.table_number || '',
+        f.assigned_tickets,
+        f.confirmed_tickets,
+        f.rsvp_status,
+        membersList,
+        attendingList,
+        f.rsvp_note || '',
+        f.contact_phone || '',
+        f.invitation_sent ? 'Sí' : 'No',
+        f.invitation_opened_at ? 'Sí' : 'No',
+        f.internal_notes || '',
+        `${origin}/invitacion?familia=${encodeURIComponent(f.slug)}`,
+      ]
+        .map(csvCell)
+        .join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `invitados-boda-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Lista exportada a CSV (compatible con Excel).');
+  });
 
   familyForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -747,8 +813,46 @@ export function initAdminPanel() {
   // -------------------------------------------------------------------------
   // TAB 3: MUSIC & COLLABORATIVE SONGS
   // -------------------------------------------------------------------------
+  function renderStarterSongsEditor() {
+    const wrap = document.getElementById('starter-songs-editor');
+    if (!wrap) return;
+    const starters: Array<Record<string, string>> = Array.isArray(
+      settingsConfig.playlist?.starterSongs
+    )
+      ? settingsConfig.playlist.starterSongs
+      : [];
+
+    if (starters.length === 0) {
+      wrap.innerHTML = `<p class="font-serif italic text-[15px] text-[#8d745a]">Sin canciones base (solo se mostrarán las sugeridas por invitados).</p>`;
+      return;
+    }
+
+    wrap.innerHTML = starters
+      .map(
+        (s, idx) => `
+        <div class="starter-song-row grid grid-cols-1 sm:grid-cols-12 gap-1.5 rounded-xl border border-[#e7d6b8] bg-[#fffdf9] p-2">
+          <input data-ss="title" type="text" value="${esc(s.title)}" placeholder="Canción *" class="cms-input sm:col-span-4" />
+          <input data-ss="artist" type="text" value="${esc(s.artist || '')}" placeholder="Artista" class="cms-input sm:col-span-4" />
+          <input data-ss="suggestedBy" type="text" value="${esc(s.suggestedBy || '')}" placeholder="Dedicatoria" class="cms-input sm:col-span-3" />
+          <button type="button" data-remove-starter="${idx}" class="cursor-pointer rounded-xl border border-[#dfb1ab] bg-[#fdf5f3] px-2 py-1.5 font-sans text-[10px] text-[#9b3f33] sm:col-span-1">✕</button>
+        </div>`
+      )
+      .join('');
+  }
+
+  function readStarterSongsFromEditor(): Array<{ title: string; artist: string; suggestedBy: string }> {
+    return Array.from(document.querySelectorAll<HTMLElement>('.starter-song-row'))
+      .map((row) => ({
+        title: (row.querySelector('[data-ss="title"]') as HTMLInputElement).value.trim(),
+        artist: (row.querySelector('[data-ss="artist"]') as HTMLInputElement).value.trim(),
+        suggestedBy: (row.querySelector('[data-ss="suggestedBy"]') as HTMLInputElement).value.trim(),
+      }))
+      .filter((s) => Boolean(s.title));
+  }
+
   function renderMusicSection() {
     const music = settingsConfig.music || {};
+    const playlist = settingsConfig.playlist || {};
     const resolvedSrc = resolveMediaUrl(music.src || '/audio/a-sky-full-of-stars.mp3');
 
     const titleInput = document.getElementById('music-title-input') as HTMLInputElement | null;
@@ -757,7 +861,6 @@ export function initAdminPanel() {
     const previewAudio = document.getElementById('admin-music-preview') as HTMLAudioElement | null;
     const srcLabel = document.getElementById('music-current-src');
     const badge = document.getElementById('music-source-badge');
-    const spotifyInput = document.getElementById('spotify-playlist-url-input') as HTMLInputElement | null;
 
     if (titleInput) titleInput.value = music.title || '';
     if (artistInput) artistInput.value = music.artist || '';
@@ -765,7 +868,26 @@ export function initAdminPanel() {
     if (previewAudio) previewAudio.src = resolvedSrc;
     if (srcLabel) srcLabel.textContent = resolvedSrc;
     if (badge) badge.textContent = music.isCustomUploaded ? 'Audio subido al servidor' : 'Ruta / URL personalizada';
-    if (spotifyInput) spotifyInput.value = settingsConfig.playlist?.spotifyPlaylistUrl || '';
+
+    const plEnabled = document.getElementById('pl-enabled-input') as HTMLInputElement | null;
+    const plAllow = document.getElementById('pl-allow-suggestions-input') as HTMLInputElement | null;
+    const plShowSpot = document.getElementById('pl-show-spotify-input') as HTMLInputElement | null;
+    const plBadge = document.getElementById('pl-badge-input') as HTMLInputElement | null;
+    const plTitle = document.getElementById('pl-title-input') as HTMLInputElement | null;
+    const plSubtitle = document.getElementById('pl-subtitle-input') as HTMLInputElement | null;
+    const plQueueTitle = document.getElementById('pl-queue-title-input') as HTMLInputElement | null;
+    const spotifyInput = document.getElementById('spotify-playlist-url-input') as HTMLInputElement | null;
+
+    if (plEnabled) plEnabled.checked = playlist.enabled !== false;
+    if (plAllow) plAllow.checked = playlist.allowSuggestions !== false;
+    if (plShowSpot) plShowSpot.checked = playlist.showSpotifyButton !== false;
+    if (plBadge) plBadge.value = playlist.badge || '¡A Bailar Toda la Noche!';
+    if (plTitle) plTitle.value = playlist.title || 'Playlist Colaborativa';
+    if (plSubtitle) plSubtitle.value = playlist.subtitle || '';
+    if (plQueueTitle) plQueueTitle.value = playlist.queueTitle || 'Canciones en la pista';
+    if (spotifyInput) spotifyInput.value = playlist.spotifyPlaylistUrl || '';
+
+    renderStarterSongsEditor();
   }
 
   document.getElementById('music-upload-form')?.addEventListener('submit', async (e) => {
@@ -847,19 +969,75 @@ export function initAdminPanel() {
     }
   });
 
-  document.getElementById('spotify-url-form')?.addEventListener('submit', async (e) => {
+  document.getElementById('add-starter-song-btn')?.addEventListener('click', () => {
+    settingsConfig.playlist = settingsConfig.playlist || {};
+    settingsConfig.playlist.starterSongs = readStarterSongsFromEditor();
+    settingsConfig.playlist.starterSongs.push({
+      title: '',
+      artist: '',
+      suggestedBy: settingsConfig.couple?.fullNames || 'Alejandra & Axel',
+    });
+    renderStarterSongsEditor();
+  });
+
+  document.getElementById('starter-songs-editor')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-remove-starter]');
+    if (!btn) return;
+    settingsConfig.playlist = settingsConfig.playlist || {};
+    const list = readStarterSongsFromEditor();
+    list.splice(Number(btn.dataset.removeStarter), 1);
+    settingsConfig.playlist.starterSongs = list;
+    renderStarterSongsEditor();
+  });
+
+  document.getElementById('playlist-config-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const url = (document.getElementById('spotify-playlist-url-input') as HTMLInputElement).value.trim();
+    const playlistPayload = {
+      enabled: (document.getElementById('pl-enabled-input') as HTMLInputElement).checked,
+      allowSuggestions: (document.getElementById('pl-allow-suggestions-input') as HTMLInputElement).checked,
+      showSpotifyButton: (document.getElementById('pl-show-spotify-input') as HTMLInputElement).checked,
+      badge: (document.getElementById('pl-badge-input') as HTMLInputElement).value.trim(),
+      title: (document.getElementById('pl-title-input') as HTMLInputElement).value.trim(),
+      subtitle: (document.getElementById('pl-subtitle-input') as HTMLInputElement).value.trim(),
+      queueTitle: (document.getElementById('pl-queue-title-input') as HTMLInputElement).value.trim(),
+      spotifyPlaylistUrl: (document.getElementById('spotify-playlist-url-input') as HTMLInputElement).value.trim(),
+      starterSongs: readStarterSongsFromEditor(),
+    };
+
     try {
       const res = await apiRequest<WeddingSettingsApi>('/settings', {
         method: 'PATCH',
         auth: true,
-        body: JSON.stringify({ config: { playlist: { spotifyPlaylistUrl: url } } }),
+        body: JSON.stringify({ config: { playlist: playlistPayload } }),
       });
       settingsConfig = res.config;
-      showToast('Enlace de Spotify actualizado.');
+      renderMusicSection();
+      showToast('Configuración de canciones en la pista guardada.');
     } catch (err: any) {
-      showToast(err?.message || 'Error al guardar enlace de Spotify.', true);
+      showToast(err?.message || 'Error al guardar configuración de playlist.', true);
+    }
+  });
+
+  document.getElementById('admin-add-song-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = (document.getElementById('admin-song-title') as HTMLInputElement).value.trim();
+    const artist = (document.getElementById('admin-song-artist') as HTMLInputElement).value.trim();
+    const suggestedBy =
+      (document.getElementById('admin-song-by') as HTMLInputElement).value.trim() ||
+      settingsConfig.couple?.fullNames ||
+      'Novios';
+    if (!title) return;
+
+    try {
+      await apiRequest('/songs', {
+        method: 'POST',
+        body: JSON.stringify({ title, artist, suggested_by: suggestedBy }),
+      });
+      (document.getElementById('admin-add-song-form') as HTMLFormElement).reset();
+      await loadSongs();
+      showToast('Canción agregada a la pista.');
+    } catch (err: any) {
+      showToast(err?.message || 'No se pudo agregar la canción.', true);
     }
   });
 
@@ -959,6 +1137,42 @@ export function initAdminPanel() {
       .join('');
   }
 
+  function renderGalleryEditor() {
+    const wrap = document.getElementById('cms-gallery-editor');
+    if (!wrap) return;
+    const photos: Array<Record<string, any>> = Array.isArray(settingsConfig.gallery)
+      ? settingsConfig.gallery
+      : [];
+
+    wrap.innerHTML = photos
+      .map(
+        (ph, idx) => `
+        <div class="gallery-editor-row grid grid-cols-1 gap-2 rounded-2xl border border-[#ead9ba] bg-[#fbf7ee] p-3.5 sm:grid-cols-12 items-center">
+          <div class="sm:col-span-2 flex justify-center">
+            <img src="${esc(resolveMediaUrl(ph.src))}" alt="" class="h-16 w-14 rounded-xl border border-[#dec391] object-cover bg-[#efe6d8]" />
+          </div>
+          <div class="sm:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="sm:col-span-2 flex gap-2">
+              <input data-gal="src" type="text" value="${esc(ph.src)}" placeholder="/images/gallery-1.jpg o URL" class="cms-input font-mono text-[12.5px] flex-1" />
+              <label class="btn-gold-outline inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl px-3 py-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.14em]">
+                Subir
+                <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-upload-gallery="${idx}" />
+              </label>
+            </div>
+            <input data-gal="caption" type="text" value="${esc(ph.caption)}" placeholder="Pie de foto" class="cms-input" />
+            <select data-gal="aspect" class="cms-input">
+              <option value="arch" ${ph.aspect === 'arch' ? 'selected' : ''}>Marco en Arco</option>
+              <option value="portrait" ${ph.aspect !== 'arch' ? 'selected' : ''}>Marco Curvo</option>
+            </select>
+          </div>
+          <div class="sm:col-span-1 flex justify-end">
+            <button type="button" data-remove-gallery="${idx}" class="cursor-pointer rounded-xl border border-[#dfb1ab] bg-[#fdf5f3] px-3 py-2 font-sans text-[11px] text-[#9b3f33]">✕</button>
+          </div>
+        </div>`
+      )
+      .join('');
+  }
+
   function syncDynamicEditorsIntoConfig() {
     const tlRows = Array.from(document.querySelectorAll<HTMLElement>('.timeline-editor-row'));
     if (tlRows.length > 0) {
@@ -979,7 +1193,50 @@ export function initAdminPanel() {
       url: (row.querySelector('[data-st="url"]') as HTMLInputElement).value.trim(),
       buttonLabel: (row.querySelector('[data-st="buttonLabel"]') as HTMLInputElement).value.trim() || 'Ver Mesa',
     }));
+
+    const galRows = Array.from(document.querySelectorAll<HTMLElement>('.gallery-editor-row'));
+    if (galRows.length > 0 || Array.isArray(settingsConfig.gallery)) {
+      settingsConfig.gallery = galRows
+        .map((row, idx) => {
+          const src = (row.querySelector('[data-gal="src"]') as HTMLInputElement).value.trim();
+          const caption = (row.querySelector('[data-gal="caption"]') as HTMLInputElement).value.trim();
+          const aspect = (row.querySelector('[data-gal="aspect"]') as HTMLSelectElement).value;
+          return {
+            src,
+            alt: caption || `Fotografía de boda ${idx + 1}`,
+            caption,
+            aspect,
+            parallaxSpeed: idx % 2 === 0 ? -20 : 24,
+          };
+        })
+        .filter((p) => Boolean(p.src));
+    }
+
+    if (document.getElementById('starter-songs-editor')) {
+      settingsConfig.playlist = settingsConfig.playlist || {};
+      settingsConfig.playlist.starterSongs = readStarterSongsFromEditor();
+    }
   }
+
+  function updateWhatsappInvitePreview() {
+    const previewEl = document.getElementById('wa-invite-preview');
+    const tplInput = document.querySelector<HTMLTextAreaElement>(
+      '[data-cfg="rsvp.whatsappInviteMessage"]'
+    );
+    if (!previewEl || !tplInput) return;
+    previewEl.textContent = buildInviteWhatsappMessage({
+      familyName: 'Familia Ejemplo',
+      tickets: 4,
+      url: `${window.location.origin}/invitacion?familia=familia-ejemplo`,
+      coupleNames: settingsConfig?.couple?.fullNames,
+      deadline: settingsConfig?.rsvp?.deadline,
+      template: tplInput.value,
+    });
+  }
+
+  document
+    .querySelector<HTMLTextAreaElement>('[data-cfg="rsvp.whatsappInviteMessage"]')
+    ?.addEventListener('input', updateWhatsappInvitePreview);
 
   function populateCmsForm() {
     document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-cfg]').forEach((el) => {
@@ -993,8 +1250,76 @@ export function initAdminPanel() {
     });
     renderTimelineEditor();
     renderStoresEditor();
+    renderGalleryEditor();
     renderMusicSection();
+    updateWhatsappInvitePreview();
   }
+
+  // Upload helper for hero/venue images and gallery photos
+  async function uploadImageFile(file: File): Promise<string> {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await apiRequest<{ url: string }>('/settings/image/upload', {
+      method: 'POST',
+      auth: true,
+      body: fd,
+    });
+    return res.url;
+  }
+
+  document.getElementById('cms-full-form')?.addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement | null;
+    if (!input || input.type !== 'file') return;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const targetPath = input.dataset.uploadTarget;
+    const galleryIdx = input.dataset.uploadGallery;
+
+    try {
+      showToast('Subiendo imagen...');
+      const uploadedUrl = await uploadImageFile(file);
+      if (targetPath) {
+        const textInput = document.querySelector<HTMLInputElement>(`[data-cfg="${targetPath}"]`);
+        if (textInput) textInput.value = uploadedUrl;
+        setNested(settingsConfig, targetPath, uploadedUrl);
+        showToast('Imagen subida. Pulsa "Guardar Todo" para publicarla.');
+      } else if (galleryIdx !== undefined) {
+        syncDynamicEditorsIntoConfig();
+        const idx = Number(galleryIdx);
+        if (settingsConfig.gallery?.[idx]) {
+          settingsConfig.gallery[idx].src = uploadedUrl;
+          renderGalleryEditor();
+        }
+        showToast('Foto de galería subida. Pulsa "Guardar Todo" para publicarla.');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Error al subir la imagen.', true);
+    } finally {
+      input.value = '';
+    }
+  });
+
+  document.getElementById('cms-add-gallery-btn')?.addEventListener('click', () => {
+    syncDynamicEditorsIntoConfig();
+    settingsConfig.gallery = settingsConfig.gallery || [];
+    settingsConfig.gallery.push({
+      src: '/images/gallery-1.jpg',
+      alt: 'Nueva foto de boda',
+      caption: 'Un momento inolvidable',
+      aspect: settingsConfig.gallery.length % 2 === 0 ? 'arch' : 'portrait',
+      parallaxSpeed: settingsConfig.gallery.length % 2 === 0 ? -20 : 24,
+    });
+    renderGalleryEditor();
+  });
+
+  document.getElementById('cms-gallery-editor')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-remove-gallery]');
+    if (!btn) return;
+    syncDynamicEditorsIntoConfig();
+    settingsConfig.gallery.splice(Number(btn.dataset.removeGallery), 1);
+    renderGalleryEditor();
+  });
 
   document.getElementById('cms-add-timeline-btn')?.addEventListener('click', () => {
     syncDynamicEditorsIntoConfig();

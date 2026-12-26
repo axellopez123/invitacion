@@ -83,7 +83,8 @@ import Layout from '../layouts/Layout.astro';
   </main>
 
   <script>
-    import { apiRequest, type PublicFamilySummaryApi } from '../lib/api';
+    import { apiRequest, type PublicFamilySummaryApi, type WeddingSettingsApi } from '../lib/api';
+    import { buildInviteWhatsappMessage } from '../lib/whatsappTemplates';
 
     const origin = window.location.origin;
     const listEl = document.getElementById('family-list');
@@ -93,6 +94,7 @@ import Layout from '../layouts/Layout.astro';
     const kpiConfirmed = document.getElementById('kpi-confirmed-count');
 
     let allFamilies: PublicFamilySummaryApi[] = [];
+    let liveSettings: Record<string, any> = {};
 
     function esc(v: unknown): string {
       return String(v ?? '')
@@ -203,7 +205,12 @@ import Layout from '../layouts/Layout.astro';
 
     async function loadFamilies() {
       try {
-        allFamilies = await apiRequest<PublicFamilySummaryApi[]>('/invitations');
+        const [familiesRes, settingsRes] = await Promise.all([
+          apiRequest<PublicFamilySummaryApi[]>('/invitations'),
+          apiRequest<WeddingSettingsApi>('/settings').catch(() => null),
+        ]);
+        allFamilies = familiesRes;
+        if (settingsRes?.config) liveSettings = settingsRes.config;
         const totalTickets = allFamilies.reduce((acc, f) => acc + f.assigned_tickets, 0);
         const totalConfirmed = allFamilies.reduce((acc, f) => acc + (f.confirmed_tickets || 0), 0);
         if (kpiFamilies) kpiFamilies.textContent = String(allFamilies.length);
@@ -245,8 +252,14 @@ import Layout from '../layouts/Layout.astro';
         const fullUrl = waBtn.dataset.url || '';
         const family = waBtn.dataset.family || '';
         const tickets = Number(waBtn.dataset.tickets || '1');
-        const label = tickets === 1 ? '1 boleto de entrada' : `${tickets} boletos de entrada`;
-        const msg = `💍✨ ¡Hola ${family}! Con todo nuestro cariño les compartimos su invitación personalizada para nuestra boda (Alejandra & Axel).\n\nHemos reservado ${label} para ustedes. Por favor confirmen cuántas personas asistirán aquí:\n${fullUrl}`;
+        const msg = buildInviteWhatsappMessage({
+          familyName: family,
+          tickets,
+          url: fullUrl,
+          coupleNames: liveSettings?.couple?.fullNames,
+          deadline: liveSettings?.rsvp?.deadline,
+          template: liveSettings?.rsvp?.whatsappInviteMessage,
+        });
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       }
     });

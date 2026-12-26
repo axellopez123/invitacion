@@ -18,7 +18,7 @@ const photos = weddingConfig.gallery;
   </div>
 
   <!-- Editorial Asymmetric 2-Column 2.5D Parallax Photo Grid -->
-  <div class="mx-auto max-w-[440px] grid grid-cols-2 gap-4 items-start">
+  <div id="gallery-grid" class="mx-auto max-w-[440px] grid grid-cols-2 gap-4 items-start">
     {photos.map((photo, index) => (
       <figure
         class:list={[
@@ -152,7 +152,7 @@ const photos = weddingConfig.gallery;
 <script>
   import gsap from 'gsap';
 
-  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-trigger'));
+  const galleryGrid = document.getElementById('gallery-grid');
   const lightbox = document.getElementById('gallery-lightbox');
   const stageEl = document.getElementById('lightbox-stage');
   const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
@@ -164,7 +164,12 @@ const photos = weddingConfig.gallery;
   let currentIdx = 0;
   let touchStartX = 0;
 
+  function getTriggers(): HTMLButtonElement[] {
+    return Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-trigger'));
+  }
+
   function showPhoto(index: number, direction = 0) {
+    const triggers = getTriggers();
     if (!triggers.length || !imgEl || !captionEl) return;
     currentIdx = (index + triggers.length) % triggers.length;
     const item = triggers[currentIdx];
@@ -225,10 +230,10 @@ const photos = weddingConfig.gallery;
     });
   }
 
-  triggers.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      openLightbox(Number(btn.dataset.galleryIndex || 0));
-    });
+  galleryGrid?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.gallery-trigger');
+    if (!btn) return;
+    openLightbox(Number(btn.dataset.galleryIndex || 0));
   });
 
   closeBtn?.addEventListener('click', closeLightbox);

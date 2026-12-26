@@ -77,6 +77,14 @@ export const weddingConfig = {
     whatsappNumber: '5215512345678',
     deadline: '3 de Enero de 2027',
     deadlineIso: '2027-01-03T23:59:59-06:00',
+    whatsappInviteMessage:
+      '💍✨ ¡Hola {familia}! Con todo nuestro cariño les compartimos su invitación personalizada para la boda de {novios}.\n\nHemos reservado {boletos_texto} para ustedes. Por favor confirmen cuántas personas asistirán antes del {fecha_limite} aquí:\n{url}',
+    whatsappConfirmMessage:
+      '¡Hola {novios}! Somos {familia}. Confirmamos nuestra asistencia con {personas}.{nota}',
+    whatsappDeclineMessage:
+      'Hola {novios}, somos {familia}. Lamentablemente en esta ocasión no podremos acompañarlos, les deseamos toda la felicidad.{nota}',
+    whatsappSongMessage:
+      '🎶 ¡Hola {novios}! Soy {invitado} y sugiero esta canción para la playlist de la boda: "{cancion}"{artista}. ¡Nos va a hacer pararnos a bailar!',
   },
   music: {
     // Sube tu MP3 completo desde /admin o colócalo en public/audio/a-sky-full-of-stars.mp3.
@@ -86,6 +94,14 @@ export const weddingConfig = {
     artist: 'Coldplay',
   },
   playlist: {
+    enabled: true,
+    allowSuggestions: true,
+    showSpotifyButton: true,
+    badge: '¡A Bailar Toda la Noche!',
+    title: 'Playlist Colaborativa',
+    subtitle:
+      '¿Qué canción no puede faltar para hacerte parar a bailar? Búscala o agrégala a nuestra fiesta.',
+    queueTitle: 'Canciones en la pista',
     // Reemplaza por el enlace de tu playlist colaborativa en Spotify
     spotifyPlaylistUrl: 'https://open.spotify.com/',
     starterSongs: [

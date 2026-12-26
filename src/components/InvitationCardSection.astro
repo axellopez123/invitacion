@@ -37,7 +37,7 @@ const { guest } = Astro.props;
         <span class="h-px w-8 bg-gradient-to-l from-transparent to-[#cfa75c]"></span>
       </div>
 
-      <p class="mx-auto max-w-[275px] text-balance font-sans text-[11px] sm:text-[11.5px] uppercase tracking-[0.18em] text-[#8d6f40] leading-[1.7]">
+      <p data-cms="invitationCard.blessingText" class="mx-auto max-w-[275px] text-balance font-sans text-[11px] sm:text-[11.5px] uppercase tracking-[0.18em] text-[#8d6f40] leading-[1.7]">
         Con la bendición de Dios y el amor de nuestros padres
       </p>
 
@@ -77,7 +77,7 @@ const { guest } = Astro.props;
         <span class="h-px w-10 bg-gradient-to-l from-transparent to-[#d6b984]"></span>
       </div>
 
-      <h3 class="font-script text-[38px] text-gold-foil leading-tight">
+      <h3 data-cms="invitationCard.greetingTitle" class="font-script text-[38px] text-gold-foil leading-tight">
         Querida Familia y Amigos
       </h3>
       <p id="personal-message-text" class="mt-2 font-serif text-[18.5px] leading-relaxed text-[#675544] max-w-[310px]">
@@ -190,6 +190,7 @@ const { guest } = Astro.props;
 
         <div
           id="rsvp-closed-banner"
+          data-cms="rsvp.closedMessage"
           class="hidden mt-4 rounded-2xl border border-[#d7b57a] bg-[#fbf3e1] px-4 py-3 text-center font-serif text-[17px] text-[#6d4f20]"
         >
           La fecha límite para confirmar en línea ha finalizado. Por favor contáctanos directamente por WhatsApp.
@@ -321,6 +322,7 @@ const { guest } = Astro.props;
     type PublicFamilySummaryApi,
     type PublicInvitationApi,
   } from '../lib/api';
+  import { buildRsvpWhatsappMessage } from '../lib/whatsappTemplates';
 
   const passEl = document.getElementById('pase-familiar');
   const finderEl = document.getElementById('buscar-familia');
@@ -358,10 +360,15 @@ const { guest } = Astro.props;
   }
 
   function buildWhatsAppUrl(ticketsVal: number, note: string) {
-    const attending = ticketsVal > 0;
-    const body = attending
-      ? `¡Hola Alejandra & Axel! Somos ${activeFamilyName}. Confirmamos nuestra asistencia con ${ticketsVal} ${ticketsVal === 1 ? 'persona' : 'personas'}.${note ? ` Mensaje: "${note}"` : ''}`
-      : `Hola Alejandra & Axel, somos ${activeFamilyName}. Lamentablemente en esta ocasión no podremos acompañarlos, les deseamos toda la felicidad.${note ? ` Mensaje: "${note}"` : ''}`;
+    const body = buildRsvpWhatsappMessage({
+      attending: ticketsVal > 0,
+      familyName: activeFamilyName,
+      tickets: ticketsVal,
+      note,
+      coupleNames: passEl?.dataset.coupleNames,
+      confirmTemplate: passEl?.dataset.whatsappConfirmTpl,
+      declineTemplate: passEl?.dataset.whatsappDeclineTpl,
+    });
     return `https://wa.me/${getWhatsappNumber()}?text=${encodeURIComponent(body)}`;
   }
 
