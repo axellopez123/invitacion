@@ -70,7 +70,8 @@ const { playlist, rsvp } = weddingConfig;
         </div>
         <div
           id="playlist-results"
-          class="hidden mt-2.5 max-h-60 overflow-y-auto space-y-2 rounded-2xl border border-[#e4cfa7]/80 bg-[#fffdf9] p-2 shadow-inner"
+          data-lenis-prevent
+          class="hidden mt-2.5 max-h-60 overflow-y-auto overscroll-contain space-y-2 rounded-2xl border border-[#e4cfa7]/80 bg-[#fffdf9] p-2 shadow-inner playlist-scroll"
         >
         </div>
 
@@ -162,7 +163,17 @@ const { playlist, rsvp } = weddingConfig;
             <span id="playlist-count" class="font-serif italic text-[14px] text-[#8d745a]"></span>
           </div>
 
-          <ul id="playlist-queue" class="space-y-2"></ul>
+          <ul
+            id="playlist-queue"
+            data-lenis-prevent
+            class="space-y-2 max-h-[196px] overflow-y-auto overscroll-contain pr-1 playlist-scroll"
+          ></ul>
+          <p
+            id="playlist-scroll-hint"
+            class="hidden mt-2 text-center font-sans text-[9.5px] uppercase tracking-[0.16em] text-[#9b7c4a]/85"
+          >
+            Desliza para ver más canciones ↓
+          </p>
         </div>
       </div>
     </div>
@@ -321,6 +332,8 @@ const { playlist, rsvp } = weddingConfig;
       if (countEl) {
         countEl.textContent = `${songs.length} ${songs.length === 1 ? 'canción' : 'canciones'}`;
       }
+      const scrollHint = document.getElementById('playlist-scroll-hint');
+      scrollHint?.classList.toggle('hidden', songs.length <= 3);
 
       songs.forEach((song) => {
         const li = document.createElement('li');
